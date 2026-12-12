@@ -13,7 +13,7 @@ forms.push(
 const applyTo = {
  stripe:["Work Hub có hai điểm kiểm riêng là \`verify\` và \`pre-push\`. Agent đọc lỗi và quyết định bước sửa tiếp theo. Giới hạn hai vòng CI của Stripe chưa được áp đặt trong CLI.",6],
  symphony:["Có thể tách checkout và ghi phụ thuộc vào kế hoạch. Người điều phối quyết định việc nào được khởi động. Không có scheduler hoặc hàng đợi phiên trong Work Hub CLI.",2],
- hashimoto:["Giao cho agent một đầu ra cụ thể, giới hạn quyền sửa và hẹn mốc xem kết quả. Đây là cách tổ chức công việc của kỹ sư.",3],
+ hashimoto:["Lệnh \`onboard\` giúp agent xác nhận repo và đọc quy tắc. Kỹ sư cần cung cấp danh sách issue hoặc quyền đọc, giới hạn phạm vi và hẹn mốc xem kết quả. CLI không tự giao việc nền.",3],
  lewi:["Ghi dữ kiện và lý do quyết định trong tài liệu của repo. \`onboard\` không tự khôi phục hội thoại hay lấy nội dung notebook từ dịch vụ ngoài.",1],
  anthropic:["Đầu phiên, chạy \`onboard\`, đối chiếu Git và thử lại luồng cơ bản. Ghi mục tiêu vào delivery và lưu quyết định trong tài liệu dự án. Work Hub không yêu cầu file tiến độ theo tên riêng của nhà cung cấp.",1],
  speckit:["Work Hub dùng \`goal\` và \`done\` để nối yêu cầu với check. Agent tự chọn cách lưu kế hoạch và danh sách công việc chi tiết trong repo.",2],
@@ -46,7 +46,7 @@ const chapters = {
    sections:[
     ["Repo dự án · pre-push","Khi còn trống, Work Hub cài hook gọi CLI trên máy. Nếu đã có hook riêng hoặc \`core.hooksPath\`, Work Hub giữ nguyên và báo \`external\`. Bên tích hợp cần chuyển cùng dữ liệu ref qua stdin và dừng nếu lệnh lỗi.","git config --get core.hooksPath\ngit rev-parse --git-path hooks/pre-push\ngit config --local --get workhub.cli","buoc-7"],
     ["Chính Work Hub · Docker","Repo phát triển harness có hook riêng, ghim phiên bản kiểm tra ở commit khi cài. Nó kiểm SHA sắp gửi, diff, quy tắc push, bộ test harness và lệnh CHECK trong \`NOW.md\`. Nó dựng image runtime, thử \`project list\` và chạy thêm bộ hồi quy cũ khi phạm vi yêu cầu. Repo nhận qua adopt không tự có gate Docker này.","# Trong checkout Work Hub có hook Docker đã cài\nbash community/check-docker.sh HEAD","kien-truc"],
-    ["GitHub App · tùy chọn","Khi được cài và cấu hình, App đọc delivery và kết quả CI từ nguồn đã đăng ký cho đúng SHA. App có thể công bố check trên PR. Repo phải cấu hình bảo vệ nhánh nếu cần GitHub chặn merge. Trạng thái cài đặt của từng repo không được theo dõi trực tiếp trên trang này.","# Xem kế hoạch cấu hình, chưa áp dụng lên GitHub\npython3 -B workhub.py plan --config /path/to/config.json","buoc-8"],
+    ["GitHub App · tùy chọn","Khi được cài và cấu hình, App đọc delivery và kết quả CI từ nguồn đã đăng ký cho đúng SHA. App có thể công bố check trên PR. Repo phải cấu hình bảo vệ nhánh nếu cần GitHub chặn merge. Trạng thái cài đặt của từng repo không được theo dõi trực tiếp trên trang này.","# Xem kế hoạch cấu hình, chưa áp dụng lên GitHub\npython3 -B workhub.py plan --config /path/to/config.json","ci-gate"],
     ["Sau khi tích hợp","Đối chiếu SHA và nội dung trên nhánh đích. Với squash merge, SHA sau merge có thể khác head của PR nên kiểm lại commit thực tế. Phát hành sản phẩm cần có quyền và quyết định riêng cho môi trường đích.","git fetch origin main\ngit log -1 --oneline origin/main","mau-5"]
    ]},
  "cli":{
@@ -54,18 +54,7 @@ const chapters = {
    lead:"Bảng tra cứu dành cho người chạy Work Hub trên máy. Các lệnh bên dưới dùng Python 3.10+ và Git. Thay đường dẫn và nhánh bằng giá trị thực tế.",
    sections:[
     ["Kết nối checkout","Từ gốc Work Hub, chọn một lệnh thích hợp. \`new\` tạo repo local. \`open\` mở hoặc clone từ GitHub. \`adopt\` nhận clone chính có sẵn. \`list\` chỉ đọc kho checkout do Work Hub quản lý.","python3 -B workhub.py project new team/demo\npython3 -B workhub.py project open OWNER/REPO\npython3 -B workhub.py project adopt --path /path/to/project\npython3 -B workhub.py project list","buoc-1"],
-    ["Đọc trạng thái và kiểm chứng","Từ gốc repo dự án, kiểm tra đường dẫn CLI trước khi gán biến \`cli\`. Xem profile và mã nguồn trước khi chạy verify. Với repo chưa có main trên remote, dùng một ref đích hợp lệ trong repo. EMPTY chỉ dành cho commit đầu tiên.","git config --local --get workhub.cli\ncli=\"$(git config --local --get workhub.cli)\"\npython3 -B \"$cli\" onboard --path .\npython3 -B \"$cli\" rules --path .\npython3 -B \"$cli\" review --path . --base main --head HEAD\npython3 -B \"$cli\" verify --path . --base main --head HEAD\npython3 -B \"$cli\" gate --path . --base main --head HEAD","nhat-ky"],
+    ["Đọc trạng thái và kiểm chứng","Từ gốc repo dự án, kiểm tra đường dẫn CLI trước khi gán biến \`cli\`. Xem profile và mã nguồn trước khi chạy verify. Với repo chưa có main trên remote, dùng một ref đích hợp lệ trong repo. EMPTY chỉ dành cho commit đầu tiên.","git config --local --get workhub.cli\ncli=\"$(git config --local --get workhub.cli)\"\npython3 -B \"$cli\" onboard --path .\npython3 -B \"$cli\" rules --path .\npython3 -B \"$cli\" review --path . --base main --head HEAD\npython3 -B \"$cli\" verify --path . --base main --head HEAD\npython3 -B \"$cli\" gate --path . --base main --head HEAD","ci-gate"],
     ["Đọc kết luận","Luôn đọc cả \`status\`, \`tests\`, \`missing\` và \`review\`. Lệnh review có thể trả mã 0 dù thiếu bằng chứng. Với review, verify và gate, mã 1 báo điều kiện chưa đạt và mã 2 báo lỗi lệnh, dữ liệu hoặc môi trường.","no_changes             Không có diff để duyệt\nneeds_review           Có thay đổi cần đọc\nchanges_requested      Cần sửa lỗi hoặc xử lý phản hồi\ninsufficient_evidence  Thiếu tiêu chí, test hoặc lượt duyệt\nready_for_review       Verify đã đạt, có thể gửi duyệt\npassed                 Gate local đã đủ điều kiện","tinh-huong"]
    ]}
 };
-const eventNotes = [
- "CLI tạo repo local, sinh hướng dẫn và profile, cài hook. Người thực hiện đăng ký check unit và commit mã ban đầu.",
- "Agent xác nhận nhánh fix/discount tại B và chưa có delivery. Ca cần sửa là đơn giá 100 giảm 120 phải trả về 0.",
- "H1 thêm delivery và test. Review thấy diff, chưa có bằng chứng chạy test.",
- "Bộ test phát hiện hàm trả về −20. CLI lưu kết quả không đạt cho H1.",
- "Hook chặn gửi H1. Script kiểm tra remote tạm vẫn chưa có ref.",
- "Agent sửa thành max(0, price - discount) và tạo H2. Kết quả kiểm thử H1 không được dùng lại.",
- "H2 đạt cả hai trường hợp giảm vượt giá và giảm thông thường. Check unit trả mã 0.",
- "Hook chấp nhận bằng chứng H2. Script xác nhận nhánh fix/discount trên remote local trỏ đúng H2.",
- "Chưa có người duyệt độc lập. Gate dừng ở 0/1 dù kiểm thử đã đạt và nhánh đã được gửi."
-];

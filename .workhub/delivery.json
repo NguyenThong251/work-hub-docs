@@ -1,5 +1,5 @@
 {
-  "goal": "Document the implemented Work Hub agent lifecycle, local Git hooks and review boundaries.",
+  "goal": "Publish nine community workflow guides and distinguish local verification from required CI checks on GitHub.",
   "done": [
     {
       "criterion": "Nine reference articles, their diagrams and citations are available in a portable reading index.",
@@ -14,7 +14,7 @@
       "check": "guide"
     },
     {
-      "criterion": "Validate the CLI trace, configuration examples, templates and links between the workflow and reference articles.",
+      "criterion": "Each reference has a worked example with instructions, workflow links, a sample output and a stopping condition. Configurations and navigation targets are valid.",
       "check": "workflow"
     }
   ]

@@ -9,7 +9,6 @@ import tempfile
 
 
 def run(cli, tmp):
-    events = []
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env.update(WORKHUB_PROJECTS=str(tmp / "projects"), GIT_CONFIG_GLOBAL=os.devnull,
                GIT_CONFIG_NOSYSTEM="1", GIT_TERMINAL_PROMPT="0")
@@ -34,13 +33,10 @@ def run(cli, tmp):
                 "commit", "-qm", title)
         return command("git", "rev-parse", "HEAD")
 
-    def record(label, action, status, **fields):
-        events.append(dict(rev=label, action=action, status=status, **fields))
-
     project = hub("project", "new", "demo/discount")
     check(Path(project["path"]), repo)
     check(project["hook"], "installed")
-    record("—", "project new", project["status"], hook=project["hook"])
+    check(project["status"], "ready")
     (repo / ".workhub/profile.json").write_text(json.dumps({
         "version": 1, "rules": ["Never return a negative price."],
         "checks": {"unit": ["python3", "-m", "unittest", "-q"]}, "approvals": 1}))
@@ -51,7 +47,7 @@ def run(cli, tmp):
     context = hub("onboard", "--path", repo)
     check(context["head"], base)
     check(context["delivery"], None)
-    record("B", "onboard", context["branch"], delivery=context["delivery"])
+    check(context["branch"], "fix/discount")
     (repo / ".workhub/delivery.json").write_text(json.dumps({
         "goal": "Clamp the discounted price at zero",
         "done": [{"criterion": "Subtract 120 from 100 and return zero", "check": "unit"}]}))
@@ -65,46 +61,32 @@ def run(cli, tmp):
     remote = tmp / "local.git"
     command("git", "init", "--bare", "-q", str(remote))
 
-    def observe(label, head, action, status, exit_code):
+    def observe(head, action, status, exit_code):
         data = hub(action, "--path", repo, "--base", "main", "--head", "HEAD", expected=exit_code)
         check((data["base"], data["head"], data["status"]), (base, head, status))
-        details = {"tests": data["tests"]}
-        if "results" in data:
-            details["unit"] = data["results"]["unit"]["exit_code"]
-        if action == "gate":
-            details["missing"] = data["missing"]
-        record(label, action, data["status"], **details)
         return data
 
-    observe("H1", first, "review", "needs_review", 0)
-    failure = observe("H1", first, "verify", "changes_requested", 1)
+    observe(first, "review", "needs_review", 0)
+    failure = observe(first, "verify", "changes_requested", 1)
     check(failure["tests"], "failed")
+    check(failure["results"]["unit"]["exit_code"], 1)
     command("git", "push", str(remote), "HEAD:refs/heads/fix/discount", expected=1)
     check(command("git", "ls-remote", str(remote)), "")
-    record("H1", "git push", "blocked")
     price.write_text("def total(price, discount):\n    return max(0, price - discount)\n")
     final = commit("fix: clamp discounted totals at zero")
-    observe("H2", final, "review", "needs_review", 0)
-    observe("H2", final, "verify", "ready_for_review", 0)
+    observe(final, "review", "needs_review", 0)
+    success = observe(final, "verify", "ready_for_review", 0)
+    check(success["results"]["unit"]["exit_code"], 0)
     command("git", "push", str(remote), "HEAD:refs/heads/fix/discount")
     check(command("git", "--git-dir", str(remote), "rev-parse", "fix/discount"), final)
-    record("H2", "git push", "pushed")
-    gate = observe("H2", final, "gate", "insufficient_evidence", 1)
+    gate = observe(final, "gate", "insufficient_evidence", 1)
     check(gate["missing"], ["independent approvals: 0/1"])
-    return events
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cli", type=Path, help="Path to a trusted workhub.py")
-    parser.add_argument("--write", action="store_true", help="Refresh the documented trace")
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="workflow-demo-") as directory:
-        result = run(args.cli.expanduser().resolve(strict=True), Path(directory).resolve())
-    artifact = Path(__file__).resolve().parents[1] / "docs/trace.js"
-    js = "const trace = " + json.dumps(result, indent=2) + ";\n"
-    if args.write:
-        artifact.write_text(js, encoding="utf-8")
-    elif artifact.read_text(encoding="utf-8") != js:
-        raise SystemExit("Recorded trace differs from this Work Hub run")
-    print("Verified all", len(result), "events against a temporary Git repository.")
+    with tempfile.TemporaryDirectory(prefix="workflow-test-") as directory:
+        run(args.cli.expanduser().resolve(strict=True), Path(directory).resolve())
+    print("Workflow test passed on a disposable local repository.")

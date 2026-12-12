@@ -34,16 +34,17 @@ const noteLink = key => `<a class="ref" href="#bai-${key}">${names[noteIx(key)]}
 const menuLink = (key,name,prefix) => `<a href="#${key}" data-key="${key}">${prefix}<span>${name}</span></a>`;
 
 const entries=[
-  ['tong-quan','Agent workflow','map'],['kien-truc','Kiến trúc harness','split'],
-  ['nhat-ky','Nhật ký chạy thử','code'],['dieu-phoi','Điều phối & nối phiên','handoff'],
+  ['tong-quan','Agent workflow','map'],['ap-dung','9 tình huống áp dụng','book'],
+  ['kien-truc','Kiến trúc harness','split'],['ci-gate','CI gate trước khi merge','merge'],
+  ['dieu-phoi','Điều phối & nối phiên','handoff'],
   ['cli','CLI & trạng thái','code'],['github','Git hooks & GitHub','merge'],
   ['tinh-huong','Xử lý lỗi','compass'],['mau','Mẫu & cấu hình','file']
 ];
 const entryName=key=>entries.find(it=>it[0]===key)?.[1];
 const sectionLinks=(a,b)=>entries.slice(a,b).map(([key,title,icon])=>menuLink(key,title,ic(icon,18))).join('');
-$('#menu').innerHTML = '<h2>Hệ thống</h2>'+sectionLinks(0,3)+'<h2>Vòng đời tác vụ</h2>'+
+$('#menu').innerHTML = '<h2>Hệ thống</h2>'+sectionLinks(0,4)+'<h2>Vòng đời tác vụ</h2>'+
   stages.map((s,i)=>menuLink('buoc-'+(i+1),s.title,`<small>${number(i+1)}</small>`)).join('')+
-  '<h2>Vận hành</h2>'+sectionLinks(3)+
+  '<h2>Vận hành</h2>'+sectionLinks(4)+
   `<details id="references"><summary>${ic('book',17)}Bài tham khảo <small>09</small>${ic('chev',13)}</summary>${categories.map((g,i)=>
     `<h2>${g}</h2>`+notes.slice(i*3,i*3+3).map((n,j)=>menuLink('bai-'+n.id,names[i*3+j],`<small>${number(i*3+j+1)}</small>`)).join('')).join('')}</details>`;
 $('#searchButton').innerHTML=ic('search',18)+'Tìm trong tài liệu<kbd>Ctrl K</kbd>';
@@ -56,7 +57,7 @@ function header(kicker,title,lead){
   return `<div class="intro"><p class="eyebrow">${kicker}</p><h1>${title}</h1><p class="lead">${lead}</p></div>`;
 }
 function snippet(code,file='Shell'){
-  return `<div class="snippet"><div><span>${file}</span><button data-copy aria-label="Sao chép đoạn mã">${ic('copy',15)} Sao chép</button></div><pre>${esc(code)}</pre></div>`;
+  return `<div class="snippet"><div><span>${file}</span><button data-copy aria-label="Sao chép · ${esc(file)}">${ic('copy',15)} Sao chép</button></div><pre>${esc(code)}</pre></div>`;
 }
 function panel(s,i){
   return `<section class="panel">
@@ -66,7 +67,8 @@ function panel(s,i){
    <div><h4>${s.file?'Cấu hình mẫu':'Thao tác kỹ thuật'}</h4>${snippet(s.code,s.file)}
    <p class="context">${s.file?'Nội dung mẫu trong repo dự án.':i===0?'Chạy từ thư mục Work Hub. Thay đường dẫn bằng checkout thực tế.':i>=4?'Chạy từ gốc dự án. Biến <code>cli</code> được thiết lập tại <a href="#buoc-2">bước 02</a>.':'Chạy từ gốc repo dự án.'}</p></div></div>
    <div class="warning"><b>Điểm dừng</b><p>${prose(s.stop)}</p></div>
-   <div class="applied"><h4><a href="#nhat-ky">Ví dụ chạy thực tế ${ic('up',14)}</a></h4><p>${prose(s.example)}</p></div>
+   <div class="applied"><h4>Tình huống áp dụng</h4>
+   ${s.refs.map(id=>`<a href="#case-${id}">${practice[id].title} ${ic('right',15)}</a>`).join('')}</div>
    <div class="sourcefile"><strong>Đối chiếu mã nguồn</strong> ${s.source}</div>
    <div class="refs"><a href="#mau-${s.template+1}">${ic('file',16)}${forms[s.template][0]}</a>${s.refs.map(noteLink).join('')}</div></section>`;
 }
@@ -81,7 +83,8 @@ function home(step,list){
    <div class="diagram">${stages.map(node).join('')}
    ${[1,2,3,4,5,6,7].map(n=>`<i class="connector c${n}"></i>`).join('')}
    <div class="feedback">${ic('left',14)} Lỗi kiểm tra · quay lại 04</div></div>
-   <div class="mapInfo"><span>Chọn bước để xem lệnh, đầu ra và điểm dừng.</span><a href="#nhat-ky">Xem lần chạy thử ${ic('right',15)}</a></div></div>`}
+   <div class="mapInfo"><span>Chọn bước để xem lệnh, đầu ra và điểm dừng.</span><a href="#ap-dung">Xem 9 tình huống ${ic('right',15)}</a></div></div>`}
+   ${!list&&!location.hash.startsWith('#buoc-')?showcase():''}
    <div id="panels">${list?stages.map(panel).join(''):panel(stages[step],step)}</div>
    <div class="next">${step>0&&!list?`<a href="#buoc-${step}">${ic("left",17)}${stages[step-1].title}</a>`:''}
    ${step<7&&!list?`<a href="#buoc-${step+2}">${stages[step+1].title} ${ic('right',17)}</a>`:'<a href="#dieu-phoi">Điều phối & nối phiên →</a>'}</div>`;
@@ -98,18 +101,6 @@ function chapterPage(c){
     c.sections.map(([label,desc,example,to])=>`<section class="chapter"><h2>${label}</h2><p>${prose(desc)}</p>
     ${example?snippet(example,example.startsWith('git')||example.startsWith('python3')||example.startsWith('# ')?'Shell':'Cấu trúc'):''}
     <a class="deep" href="#${to}">${entryName(to)||(to.startsWith('buoc-')?stages[+to.slice(5)-1].title:to.startsWith('mau-')?forms[+to.slice(4)-1][0]:'Xử lý tình huống')} ${ic("right",16)}</a></section>`).join('');
-}
-function logPage(){
-  return header("Harness / Repo thử nghiệm","Nhật ký chạy thử","Một lỗi giảm giá đi qua Work Hub từ lúc tạo repo đến lúc chờ duyệt. Kết quả dưới đây ghi lại từ CLI và Git trên repo tạm với remote local. Đây là bản ghi tĩnh.")+
-   `<div class="chain"><b>B · Mã ban đầu</b>${ic("right",17)}<b>H1 · Test thất bại</b>${ic("right",17)}<b>H2 · Đã sửa</b></div>
-   <p class="context">B, H1, H2 là bí danh của ba commit. Chọn từng sự kiện để xem các trường kết quả được lưu lại.</p>
-   <div class="timeline">${trace.map(({rev,action,status,...rest},i)=>`<details class="event">
-    <summary><span class="rev">${rev}</span><code>${action}</code><span class="result ${[3,4].includes(i)?'bad':i===8?'wait':''}">${status}</span>${ic('chev',15)}</summary>
-    <div><p>${eventNotes[i]}</p><pre>${esc(JSON.stringify({rev,action,status,...rest},null,2))}</pre></div></details>`).join('')}</div>
-   <div class="warning"><b>Điểm dừng · 0/1</b><p>H2 qua test và được phép push. Gate vẫn thiếu một lượt duyệt độc lập. Không có lượt duyệt giả lập, merge hay triển khai trong lần chạy này.</p></div>
-   <section class="chapter"><h2>Chạy lại kịch bản</h2><p>Dùng bản cài đặt Work Hub tin cậy và chạy từ repo tài liệu. Script tạo repo, hai commit thay đổi và remote tạm, so sánh 9 sự kiện với bản ghi rồi dọn thư mục tạm. Hai trạng thái <code>blocked</code> và <code>pushed</code> do script tổng hợp từ kết quả Git.</p>
-   ${snippet('python3 -B tools/run_example.py /path/to/work-hub/workhub.py')}
-   <a class="deep" href="https://github.com/NguyenThong251/work-hub-docs/blob/main/tools/run_example.py" target="_blank" rel="noopener">Mã chạy thử ${ic('up',16)}</a></section>`;
 }
 function cases(selected){
   return header('Vận hành','Xử lý lỗi','Chọn trạng thái đang gặp để biết agent cần kiểm tra gì, khi nào dừng và cần lưu bằng chứng nào.')+
@@ -130,6 +121,7 @@ function article(i){
   const neighbor=(i,d)=>i<0?'':i===notes.length?`<a href="#tong-quan">Tổng quan ${ic("map",17)}</a>`:`<a href="#bai-${notes[i].id}">${d<0?ic("left",17):''}${names[i]}${d>0?ic("right",17):''}</a>`;
   return `<article>${header(number(i+1)+' / '+n.title,esc(n.topic),prose(n.lead))}
     <div class="byline">${ic('book',17)}${n.author}</div>
+    ${inArticle(n.id)}
     <figure><button id="chart" aria-label="Phóng to sơ đồ"><img src="${n.chart}" alt="${esc(n.caption)}"><span>${ic('expand',17)}</span></button>
     <figcaption>${esc(n.caption)}</figcaption></figure>
     <div class="textColumn">${n.parts.map(([title,text])=>`<section><h2>${esc(title)}</h2><p>${prose(text)}</p></section>`).join('')}
@@ -154,8 +146,12 @@ function navigate(){
     $('#references').open=true;
   }else if(Object.hasOwn(chapters,h)){
     key=h;parent=chapters[h].group;page=chapterPage(chapters[h]);
-  }else if(h==='nhat-ky'){
-    key=h;page=logPage();
+  }else if(h==='ap-dung'){
+    key=h;page=caseLibrary();
+  }else if(h.startsWith('case-')&&Object.hasOwn(practice,h.slice(5))){
+    key=h;title=practice[h.slice(5)].title;parent='Tình huống áp dụng';page=casePage(h.slice(5));
+  }else if(h==='ci-gate'){
+    key=h;page=gatePage();
   }else if(h==='tinh-huong'||m?.[1]==='tinh-huong'){
     key='tinh-huong';page=cases(i===-1?-1:situations[i]?i:0);
   }else if(h==='mau'||m?.[1]==='mau'){
@@ -168,9 +164,10 @@ function navigate(){
   }
   title=title||entryName(key);
   $('#content').innerHTML=page;
-  $('#crumb').innerHTML=`<a href="#tong-quan">${parent}</a>${ic("chev",13)}<span>${title}</span>`;
+  const isCase=key.startsWith('case-');
+  $('#crumb').innerHTML=`<a href="${isCase?'#ap-dung':'#tong-quan'}">${parent}</a>${ic("chev",13)}<span>${title}</span>`;
   document.title=`${key==='tong-quan'?'Agent Harness':title} · Work Hub`;
-  $$('#menu a').forEach(a=>a.dataset.key===key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $$('#menu a').forEach(a=>a.dataset.key===(isCase?'ap-dung':key)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const active=$('#menu a[aria-current]');
   if(active&&innerWidth>940){
     const r=active.getBoundingClientRect();
@@ -212,7 +209,9 @@ window.addEventListener('resize',()=>{if(innerWidth>940||!document.body.classLis
 const normalize=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replaceAll("đ","d");
 const options= [
   ...Object.entries(chapters).map(([k,c])=>[k,c.title,c.lead,JSON.stringify(c.sections)]),
-  ["nhat-ky","Nhật ký chạy thử","Từ test lỗi đến khi chờ duyệt",JSON.stringify(trace)],
+  ['ap-dung','9 tình huống áp dụng','Giao việc cho agent, điều phối và kiểm chứng'],
+  ['ci-gate','CI gate trước khi merge','Phân biệt verify, pre-push, gate, CI và required checks trên GitHub','branch protection ruleset'],
+  ...Object.entries(practice).map(([id,c])=>['case-'+id,c.title,names[noteIx(id)]+' · Tình huống áp dụng',JSON.stringify(c)]),
   ...notes.map((n,i)=>['bai-'+n.id,names[i],n.topic,JSON.stringify([n.parts,n.lead,n.author,applyTo[n.id]])]),
   ...stages.map((s,i)=>['buoc-'+(i+1),'Bước '+(i+1)+' · '+s.title,s.question,JSON.stringify(s)]),
   ...situations.map(([t,a,b],i)=>['tinh-huong-'+(i+1),t,'Tình huống thực hành',a+' '+b]),
@@ -262,6 +261,7 @@ $$('dialog').forEach(d=>{
 $('#content').onclick=e=>{
   const b=e.target.closest('button');
   if(!b)return;
+  if(b.dataset.prompt)copy(practice[b.dataset.prompt].prompt);
   if(b.hasAttribute("data-copy"))copy(b.closest(".snippet").querySelector("pre").textContent);
   if(b.matches('[data-step]')){
     const step='buoc-'+(+b.dataset.step+1);

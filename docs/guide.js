@@ -19,7 +19,6 @@ const stages = [
     stop:"Nếu có \`onboarding.attention\`, kiểm tra hướng dẫn đang được ưu tiên. Với \`hook=external\`, tích hợp vào hook có sẵn. \`status=ready\` chỉ xác nhận checkout đã mở.",
     code:'cd /path/to/work-hub\npython3 -B workhub.py project adopt --path /path/to/project\npython3 -B workhub.py rules --path /path/to/project',
     source:"community/projects.py · prepare, inspect / community/harness.py · adopt, describe, hook_status",
-    example:"Repo thử nghiệm được tạo bằng \`project new demo/discount\`. Kết quả là \`ready\` và \`hook=installed\`. Sau đó người thực hiện đăng ký check \`unit\` trong profile.",
     refs:["speckit"],template:5
   },
   {
@@ -31,7 +30,6 @@ const stages = [
     stop:"Nếu chưa có commit thì \`head=null\`. Nếu \`delivery=null\`, cần xác định mục tiêu mới. Khi mục tiêu cũ mâu thuẫn với yêu cầu hiện tại, làm rõ trước khi sửa.",
     code:'git config --local --get workhub.cli\n# Sau khi kiểm tra đường dẫn\ncli="$(git config --local --get workhub.cli)"\npython3 -B "$cli" onboard --path .\ngit status --short --branch\ngit diff\ngit diff --cached',
     source:"AGENTS.md / community/AGENTS.md / community/harness.py · onboard, profile_at",
-    example:"Trên nhánh \`fix/discount\`, agent thấy HEAD bằng B và chưa có delivery. Agent đọc hàm tính giá, xác định phép trừ có thể tạo số âm và chọn kiểm thử đơn vị.",
     refs:["anthropic","lewi"],template:2
   },
   {
@@ -43,7 +41,6 @@ const stages = [
     stop:"Thiếu check, dùng tên chưa đăng ký hoặc giữ nguyên delivery so với base sẽ khiến \`verify\` thiếu bằng chứng. Cập nhật đúng file rồi commit.",
     code:JSON.stringify(delivery,null,2), file:".workhub/delivery.json",
     source:"community/policy.py · validate_delivery / community/evidence.py · requirements",
-    example:"Tách việc thành hai phần. Viết test cho mức giảm vượt giá gốc và cho trường hợp giảm thông thường. Sau đó chỉnh hàm tính giá, giữ nguyên hợp đồng của hàm.",
     refs:["speckit","symphony"],template:6
   },
   {
@@ -55,7 +52,6 @@ const stages = [
     stop:"Nếu chỉ chạy test trên file chưa commit, chưa có bằng chứng cho SHA gửi lên. Nếu dừng giữa chừng, ghi quyết định, đường dẫn file dở và bước tái hiện cho phiên kế tiếp.",
     code:'python3 -m unittest -q\ngit diff --check\ngit add -- discount.py test_discount.py .workhub/delivery.json\ngit diff --cached\ngit commit -m "fix: clamp discounted totals at zero"',
     source:"community/AGENTS.md · quy trình của agent / Git và test runner của repo",
-    example:"Trong repo thử nghiệm, H1 ghi test thất bại để tái hiện lỗi. H2 đổi phép tính sang \`max(0, price - discount)\`. Hai lần chạy riêng giúp quan sát cách hook xử lý từng SHA.",
     refs:["hashimoto","willison"],template:1
   },
   {
@@ -67,7 +63,6 @@ const stages = [
     stop:"\`needs_review\` cho biết có diff để đọc. Xem cả \`missing\` và \`tests\`. Nếu \`changes_requested\`, xử lý lỗi rồi tạo commit mới. \`no_changes\` cần kiểm lại mốc so sánh.",
     code:'python3 -B "$cli" review --path . --base main --head HEAD\ngit diff --no-renames main...HEAD',
     source:"community/review.py · inspect / community/harness.py · combine / community/evidence.py · restore",
-    example:"Với B → H1, CLI báo \`needs_review\`, \`tests=not_run\`. Khi chuyển sang H2, kết quả của H1 không áp dụng cho H2.",
     refs:["willison","lewi"],template:3
   },
   {
@@ -79,7 +74,6 @@ const stages = [
     stop:"\`changes_requested\` nếu kiểm tra thất bại. \`insufficient_evidence\` nếu thiếu điều kiện. \`ready_for_review\` cho phép chuẩn bị gửi nhánh theo quyền được giao. Clone tạm vẫn dùng quyền người chạy, mã chưa tin cậy cần môi trường cô lập.",
     code:'python3 -B "$cli" verify --path . --base main --head HEAD\ngit rev-parse --path-format=absolute --git-common-dir',
     source:"community/evidence.py · verify, run_check, fingerprint, evidence_path",
-    example:"H1 có \`unit.exit_code=1\`. Agent dùng đầu ra để sửa hàm. H2 có \`unit.exit_code=0\`, trả về \`ready_for_review\` và có bằng chứng riêng cho H2.",
     refs:["harness","stripe"],template:3
   },
   {
@@ -91,7 +85,6 @@ const stages = [
     stop:"Thiếu kết quả đạt hoặc bằng chứng cũ thì dừng push, chạy lại \`verify\` trên đúng commit. Nếu hook là \`external\`, kiểm tra hook đó có gọi Work Hub hay chưa.",
     code:'git remote -v\ngit status --short --branch\ngit rev-parse HEAD\n# Chỉ thực hiện khi đã được giao quyền gửi nhánh\ngit push origin HEAD:refs/heads/fix/discount',
     source:"community/harness.py · hook_status / community/evidence.py · pre_push, read_record",
-    example:"Demo dùng remote Git tạm trên máy. Push H1 bị hook chặn, remote vẫn trống. Push H2 thành công và ref trên remote trỏ đúng H2.",
     refs:["stripe","symphony"],template:3
   },
   {
@@ -103,7 +96,6 @@ const stages = [
     stop:"Khi thiếu người duyệt, giữ yêu cầu ở trạng thái chờ. Khi đổi SHA, kiểm tra và duyệt lại. \`passed\` là kết luận cục bộ. Chính sách trên máy chủ, thao tác merge và deploy là các bước riêng.",
     code:'python3 -B "$cli" gate --path . --base main --head HEAD\n# Khi đã có bằng chứng duyệt thật ngoài checkout\npython3 -B "$cli" gate --path . --base main --head HEAD --reviews /path/outside/reviews.json',
     source:"community/evidence.py · gate / community/GITHUB-APP.md · tích hợp tùy chọn",
-    example:"H2 đã push được nhưng \`gate\` trả \`insufficient_evidence\` vì có 0/1 lượt duyệt độc lập. Kịch bản dừng ở đây, chưa gộp hay phát hành.",
     refs:["kubernetes","willison"],template:3
   }
 ];
