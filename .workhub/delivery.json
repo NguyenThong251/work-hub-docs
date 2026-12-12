@@ -1,8 +1,21 @@
 {
-  "goal": "Publish a standalone Vietnamese handbook for coordinating engineering workflows.",
+  "goal": "Document the implemented Work Hub agent lifecycle, local Git hooks and review boundaries.",
   "done": [
-    {"criterion": "Nine reference articles, their diagrams and citations are available in a portable reading index.", "check": "handbook"},
-    {"criterion": "The navigation and search script parses successfully.", "check": "navigation"},
-    {"criterion": "The six-stage guide, six scenarios and five reusable templates have valid JavaScript syntax.", "check": "guide"}
+    {
+      "criterion": "Nine reference articles, their diagrams and citations are available in a portable reading index.",
+      "check": "handbook"
+    },
+    {
+      "criterion": "The navigation and search script parses successfully.",
+      "check": "navigation"
+    },
+    {
+      "criterion": "The agent workflow describes eight steps, including planning and implementation.",
+      "check": "guide"
+    },
+    {
+      "criterion": "Validate the CLI trace, configuration examples, templates and links between the workflow and reference articles.",
+      "check": "workflow"
+    }
   ]
 }

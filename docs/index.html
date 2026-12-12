@@ -3,22 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ngôi nhà chung · Sổ tay điều phối workflow</title>
-<meta name="description" content="Hướng dẫn điều phối công việc cùng agent từ yêu cầu đến phát hành. Chín bài tham khảo, sơ đồ, tình huống và mẫu thực hành bằng tiếng Việt.">
-<meta name="theme-color" content="#155e4d">
+<title>Work Hub · Agent Harness</title>
+<meta name="description" content="Tài liệu kỹ thuật Work Hub. Quy trình của agent, CLI, hợp đồng repo, bằng chứng Git, pre-push và điều kiện tích hợp.">
+<meta name="theme-color" content="#152640">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
 <script defer src="notes.js"></script>
 <script defer src="guide.js"></script>
+<script defer src="operations.js"></script>
+<script defer src="trace.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
 <a href="#content" class="skip">Đến nội dung</a>
 <div id="shade" hidden></div>
 <aside id="side">
-  <a class="brand" href="#tong-quan"><img width="42" height="42" src="mark.svg" alt=""><span>Ngôi nhà chung<small>Sổ tay kỹ thuật</small></span></a>
-  <button id="searchButton" aria-label="Tìm trong sổ tay" type="button">Tìm trong sổ tay</button>
+  <a class="brand" href="#tong-quan"><img width="42" height="42" src="mark.svg" alt=""><span>Work Hub<small>Agent Harness</small></span></a>
+  <button id="searchButton" aria-label="Tìm trong tài liệu" type="button">Tìm trong tài liệu</button>
   <nav id="menu" aria-label="Mục lục"></nav>
   <a class="github" href="https://github.com/NguyenThong251/work-hub-docs" rel="noopener" target="_blank">Tài liệu trên GitHub</a>
 </aside>
@@ -34,7 +36,7 @@
 </header>
 <main tabindex="-1" id="content"><noscript>Hãy bật JavaScript hoặc <a href="https://github.com/NguyenThong251/work-hub-docs#readme">đọc các bài Markdown trên GitHub</a>.</noscript></main>
 </div>
-<dialog id="search" aria-label="Tìm trong sổ tay">
+<dialog id="search" aria-label="Tìm trong tài liệu">
  <div class="searchLine"><input type="search" id="query" placeholder="Tìm bài viết, tình huống, mẫu…" aria-label="Từ khóa"><button class="close" aria-label="Đóng tìm kiếm">Esc</button></div>
  <div id="results"></div>
 </dialog>

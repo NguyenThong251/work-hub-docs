@@ -6,9 +6,26 @@
     "Keep article anchors stable when revising a source."
   ],
   "checks": {
-    "handbook": ["python3", "-B", "tools/build.py", "--check"],
-    "navigation": ["node", "--check", "docs/app.js"],
-    "guide": ["node", "--check", "docs/guide.js"]
+    "handbook": [
+      "python3",
+      "-B",
+      "tools/build.py",
+      "--check"
+    ],
+    "navigation": [
+      "node",
+      "--check",
+      "docs/app.js"
+    ],
+    "guide": [
+      "node",
+      "--check",
+      "docs/guide.js"
+    ],
+    "workflow": [
+      "node",
+      "tools/check.js"
+    ]
   },
   "approvals": 1
 }

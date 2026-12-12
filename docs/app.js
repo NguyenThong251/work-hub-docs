@@ -28,101 +28,161 @@ const glyphs = {
 };
 const ic = (name,w=19) => `<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="${w}" height="${w}" viewBox="0 0 24 24"><path d="${glyphs[name]}"/></svg>`;
 const categories = ["Điều phối công việc","Bàn giao giữa các phiên","Kiểm chứng và phát hành"];
-const guides = [["tong-quan","Tổng quan","map"],["tinh-huong","Chọn quy trình","compass"],["mau","Mẫu thực hành","file"]];
 const names = ["Stripe Minions","OpenAI Symphony","Mitchell Hashimoto","Jeremy Lewi · Runme","Anthropic · Agent dài hạn","GitHub Spec Kit","OpenAI · Harness","Simon Willison · Showboat","Kubernetes · KEP"];
 const noteIx = key => notes.findIndex(x=>x.id===key);
 const noteLink = key => `<a class="ref" href="#bai-${key}">${names[noteIx(key)]}${ic('up',14)}</a>`;
 const menuLink = (key,name,prefix) => `<a href="#${key}" data-key="${key}">${prefix}<span>${name}</span></a>`;
-$('#menu').innerHTML = guides.map(([key,title,icon])=>menuLink(key,title,ic(icon))).join('') + categories.map((g,i)=>
-  `<h2>${g}</h2>`+notes.slice(i*3,i*3+3).map((n,j)=>menuLink('bai-'+n.id,names[i*3+j],`<small>${number(i*3+j+1)}</small>`)).join('')).join('');
-$('#searchButton').innerHTML=ic('search',18)+'Tìm trong sổ tay<kbd>Ctrl K</kbd>';
+
+const entries=[
+  ['tong-quan','Agent workflow','map'],['kien-truc','Kiến trúc harness','split'],
+  ['nhat-ky','Nhật ký chạy thử','code'],['dieu-phoi','Điều phối & nối phiên','handoff'],
+  ['cli','CLI & trạng thái','code'],['github','Git hooks & GitHub','merge'],
+  ['tinh-huong','Xử lý lỗi','compass'],['mau','Mẫu & cấu hình','file']
+];
+const entryName=key=>entries.find(it=>it[0]===key)?.[1];
+const sectionLinks=(a,b)=>entries.slice(a,b).map(([key,title,icon])=>menuLink(key,title,ic(icon,18))).join('');
+$('#menu').innerHTML = '<h2>Hệ thống</h2>'+sectionLinks(0,3)+'<h2>Vòng đời tác vụ</h2>'+
+  stages.map((s,i)=>menuLink('buoc-'+(i+1),s.title,`<small>${number(i+1)}</small>`)).join('')+
+  '<h2>Vận hành</h2>'+sectionLinks(3)+
+  `<details id="references"><summary>${ic('book',17)}Bài tham khảo <small>09</small>${ic('chev',13)}</summary>${categories.map((g,i)=>
+    `<h2>${g}</h2>`+notes.slice(i*3,i*3+3).map((n,j)=>menuLink('bai-'+n.id,names[i*3+j],`<small>${number(i*3+j+1)}</small>`)).join('')).join('')}</details>`;
+$('#searchButton').innerHTML=ic('search',18)+'Tìm trong tài liệu<kbd>Ctrl K</kbd>';
 $('#share').innerHTML=ic('link',17)+'<span>Sao chép liên kết</span>';
 $('#print').innerHTML=ic('print');
 $('#smallSearch').innerHTML=ic('search');
 $('#hamburger').innerHTML=ic('menu',24);
 $('.github').insertAdjacentHTML('beforeend',ic('up',15));
-function header(kicker,title,lead,home=false){
-  return `<div class="intro ${home?'hero':''}"><div><p class="eyebrow">${kicker}</p><h1>${title}</h1><p class="lead">${lead}</p></div>
-  ${home?'<img class="house" src="house.svg" alt="">':''}</div>`;
+function header(kicker,title,lead){
+  return `<div class="intro"><p class="eyebrow">${kicker}</p><h1>${title}</h1><p class="lead">${lead}</p></div>`;
 }
-const panel = (s,i) => `<section class="panel">
-    <div class="panelTop"><div class="index">${number(i+1)}</div><div><div class="type">${s.title} · ${s.owner}</div><h3>${s.question}</h3></div></div>
-    <div class="details"><div><h4>Cách làm</h4><p>${s.action}</p><h4>Điều kiện chuyển bước</h4><p>${s.output}</p></div><div class="example"><h4>Ví dụ · Xuất đơn hàng ra CSV</h4><p>${s.example}</p><a href="#mau-${s.template+1}">${forms[s.template][0]}${ic('right',16)}</a></div></div>
-    <div class="refs"><strong>Đọc thêm</strong>${s.refs.map(noteLink).join('')}</div></section>`;
-function home(step, list){
-  const node = (s,i)=>`<button type="button" class="stage s${i}" data-step="${i}" aria-pressed="${i===step}"><span class="stageIcon">${ic(s.icon,23)}</span><span><small>${number(i+1)}</small><b>${s.title}</b><span>${s.owner}</span></span></button>`;
-  return header("Sổ tay workflow","Điều phối công việc <br>cùng agent","Từ lúc nhận yêu cầu đến khi phát hành, mỗi bước cần ai phụ trách, bằng chứng gì và khi nào nên dừng?",true)+
-  `<div class="sectionBar"><h2>Quy trình 6 bước</h2><div class="switch"><a href="#buoc-${step+1}" ${list?'':'aria-current="page"'}>${ic('split',16)}Sơ đồ</a><a href="#danh-sach" ${list?'aria-current="page"':''}>${ic('list',16)}Danh sách</a></div></div>
-  ${list ? '' : `<div class="map">
-  <div class="diagram">${stages.map(node).join('')}
-  <i class="connector c1"></i><i class="connector c2"></i><i class="connector c3"></i><i class="connector c4"></i><i class="connector c5"></i>
-  <i class="loop"><span>Cần sửa</span></i></div>
-  <div class="mapHint"><span></span>Chọn một bước để xem cách làm và ví dụ.</div></div>`}
-  <div id="panels">${list?stages.map(panel).join(''):panel(stages[step],step)}</div>
-  <p class="footnote">Quy trình gợi ý được tổng hợp từ 9 bài tham khảo. Hãy đối chiếu với yêu cầu kiểm duyệt và phát hành của từng dự án.</p>
-  <div class="next"><a href="#tinh-huong">Chọn quy trình theo tình huống ${ic("right")}</a></div>`;
+function snippet(code,file='Shell'){
+  return `<div class="snippet"><div><span>${file}</span><button data-copy aria-label="Sao chép đoạn mã">${ic('copy',15)} Sao chép</button></div><pre>${esc(code)}</pre></div>`;
+}
+function panel(s,i){
+  return `<section class="panel">
+   <div class="panelTop"><div class="index">${number(i+1)}</div><div><div class="type">${s.owner} &nbsp; / &nbsp; ${s.title}</div><h2>${s.question}</h2></div></div>
+   <div class="io"><div><b>Đầu vào</b>${s.input}</div><div><b>Đầu ra</b>${s.output}</div></div>
+   <div class="details"><div><h4>Agent thực hiện</h4><p>${prose(s.action)}</p><h4>Work Hub xử lý</h4><p>${prose(s.engine)}</p></div>
+   <div><h4>${s.file?'Cấu hình mẫu':'Thao tác kỹ thuật'}</h4>${snippet(s.code,s.file)}
+   <p class="context">${s.file?'Nội dung mẫu trong repo dự án.':i===0?'Chạy từ thư mục Work Hub. Thay đường dẫn bằng checkout thực tế.':i>=4?'Chạy từ gốc dự án. Biến <code>cli</code> được thiết lập tại <a href="#buoc-2">bước 02</a>.':'Chạy từ gốc repo dự án.'}</p></div></div>
+   <div class="warning"><b>Điểm dừng</b><p>${prose(s.stop)}</p></div>
+   <div class="applied"><h4><a href="#nhat-ky">Ví dụ chạy thực tế ${ic('up',14)}</a></h4><p>${prose(s.example)}</p></div>
+   <div class="sourcefile"><strong>Đối chiếu mã nguồn</strong> ${s.source}</div>
+   <div class="refs"><a href="#mau-${s.template+1}">${ic('file',16)}${forms[s.template][0]}</a>${s.refs.map(noteLink).join('')}</div></section>`;
+}
+function home(step,list){
+  const node = (s,i)=>`<button class="stage s${i} ${s.role}" data-step="${i}" aria-pressed="${i===step}">
+    <span class="nodeTop">${ic(s.icon,17)}${s.owner}<small>${number(i+1)}</small></span>
+    <b>${s.title}</b><code>${s.cmd}</code></button>`;
+  return header('Work Hub &nbsp; / &nbsp; Tài liệu kỹ thuật','Agent Harness',
+   'Agent tiếp nhận repo, khôi phục ngữ cảnh, lập kế hoạch và triển khai thay đổi. Work Hub kết nối các bước đó với quy tắc dự án, bằng chứng theo commit và quyết định của người duyệt.')+
+   `<div class="sectionBar"><h2>Vòng đời một tác vụ</h2><div class="switch"><a href="#buoc-${step+1}" ${list?'':'aria-current="page"'}>${ic('split',16)}Sơ đồ</a><a href="#danh-sach" ${list?'aria-current="page"':''}>${ic('list',16)}Chi tiết</a></div></div>
+   ${list?'':`<div class="map">
+   <div class="diagram">${stages.map(node).join('')}
+   ${[1,2,3,4,5,6,7].map(n=>`<i class="connector c${n}"></i>`).join('')}
+   <div class="feedback">${ic('left',14)} Lỗi kiểm tra · quay lại 04</div></div>
+   <div class="mapInfo"><span>Chọn bước để xem lệnh, đầu ra và điểm dừng.</span><a href="#nhat-ky">Xem lần chạy thử ${ic('right',15)}</a></div></div>`}
+   <div id="panels">${list?stages.map(panel).join(''):panel(stages[step],step)}</div>
+   <div class="next">${step>0&&!list?`<a href="#buoc-${step}">${ic("left",17)}${stages[step-1].title}</a>`:''}
+   ${step<7&&!list?`<a href="#buoc-${step+2}">${stages[step+1].title} ${ic('right',17)}</a>`:'<a href="#dieu-phoi">Điều phối & nối phiên →</a>'}</div>`;
+}
+function chapterPage(c){
+  const layers=[
+   ['Agent','AGENTS.md','Đọc yêu cầu · chia việc · sửa mã','buoc-2'],
+   ['Repo','.workhub/','Profile · mục tiêu · tiêu chí','mau-6'],
+   ['Work Hub','workhub.py','Đọc phạm vi · chạy kiểm tra','cli'],
+   ['Git & review','pre-push / gate','SHA · bằng chứng · lượt duyệt','github']
+  ];
+  return header(c.group,c.title,c.lead)+
+    (c===chapters['kien-truc']?`<div class="layers">${layers.map(([name,path,desc,to])=>`<a href="#${to}"><b>${name}</b><code>${path}</code><span>${desc}</span>${ic('right',17)}</a>`).join('')}</div>`:'')+
+    c.sections.map(([label,desc,example,to])=>`<section class="chapter"><h2>${label}</h2><p>${prose(desc)}</p>
+    ${example?snippet(example,example.startsWith('git')||example.startsWith('python3')||example.startsWith('# ')?'Shell':'Cấu trúc'):''}
+    <a class="deep" href="#${to}">${entryName(to)||(to.startsWith('buoc-')?stages[+to.slice(5)-1].title:to.startsWith('mau-')?forms[+to.slice(4)-1][0]:'Xử lý tình huống')} ${ic("right",16)}</a></section>`).join('');
+}
+function logPage(){
+  return header("Harness / Repo thử nghiệm","Nhật ký chạy thử","Một lỗi giảm giá đi qua Work Hub từ lúc tạo repo đến lúc chờ duyệt. Kết quả dưới đây ghi lại từ CLI và Git trên repo tạm với remote local. Đây là bản ghi tĩnh.")+
+   `<div class="chain"><b>B · Mã ban đầu</b>${ic("right",17)}<b>H1 · Test thất bại</b>${ic("right",17)}<b>H2 · Đã sửa</b></div>
+   <p class="context">B, H1, H2 là bí danh của ba commit. Chọn từng sự kiện để xem các trường kết quả được lưu lại.</p>
+   <div class="timeline">${trace.map(({rev,action,status,...rest},i)=>`<details class="event">
+    <summary><span class="rev">${rev}</span><code>${action}</code><span class="result ${[3,4].includes(i)?'bad':i===8?'wait':''}">${status}</span>${ic('chev',15)}</summary>
+    <div><p>${eventNotes[i]}</p><pre>${esc(JSON.stringify({rev,action,status,...rest},null,2))}</pre></div></details>`).join('')}</div>
+   <div class="warning"><b>Điểm dừng · 0/1</b><p>H2 qua test và được phép push. Gate vẫn thiếu một lượt duyệt độc lập. Không có lượt duyệt giả lập, merge hay triển khai trong lần chạy này.</p></div>
+   <section class="chapter"><h2>Chạy lại kịch bản</h2><p>Dùng bản cài đặt Work Hub tin cậy và chạy từ repo tài liệu. Script tạo repo, hai commit thay đổi và remote tạm, so sánh 9 sự kiện với bản ghi rồi dọn thư mục tạm. Hai trạng thái <code>blocked</code> và <code>pushed</code> do script tổng hợp từ kết quả Git.</p>
+   ${snippet('python3 -B tools/run_example.py /path/to/work-hub/workhub.py')}
+   <a class="deep" href="https://github.com/NguyenThong251/work-hub-docs/blob/main/tools/run_example.py" target="_blank" rel="noopener">Mã chạy thử ${ic('up',16)}</a></section>`;
 }
 function cases(selected){
-  return header('Hướng dẫn thực hành','Chọn quy trình','Chọn tình huống gần với việc đang làm để xem các bước xử lý, điều kiện dừng và mẫu phù hợp.')+
+  return header('Vận hành','Xử lý lỗi','Chọn trạng thái đang gặp để biết agent cần kiểm tra gì, khi nào dừng và cần lưu bằng chứng nào.')+
   `<div class="cases">${situations.map(([title,action,stop,links,k],i)=>`<section class="case ${i===selected?'opened':''}">
     <button data-case="${i}" aria-expanded="${i===selected}"><small>${number(i+1)}</small>${title}${ic("chev",19)}</button>
-    <div class="caseBody" ${i===selected?'':'hidden'}><h4>Bắt đầu từ đâu?</h4><p>${action}</p><h4>Khi nào nên dừng?</h4><p>${stop}</p>
+    <div class="caseBody" ${i===selected?'':'hidden'}><h4>Chẩn đoán</h4><p>${prose(action)}</p><h4>Cách xử lý</h4><p>${prose(stop)}</p>
     <a class="cta" href="#mau-${k+1}">Mở mẫu · ${forms[k][0]} ${ic('right',17)}</a><div class="refs">${links.map(noteLink).join('')}</div></div></section>`).join('')}</div>`;
 }
 function samples(selected){
   const [title,icon,lead,lines]=forms[selected];
-  return header('Hướng dẫn thực hành','Mẫu thực hành','Chọn mẫu, sao chép vào phiếu công việc hoặc tài liệu dự án rồi điền bằng chứng thực tế.')+
+  return header('Hướng dẫn thực hành','Mẫu & cấu hình','Chọn mẫu, sao chép vào phiếu công việc hoặc tài liệu dự án rồi điền bằng chứng thực tế.')+
   `<div class="tabs">${forms.map(([title,icon],i)=>`<a href="#mau-${i+1}" ${i===selected?'aria-current="page"':''}>${ic(icon,17)}${title}</a>`).join('')}</div>
   <section class="sample"><div class="sectionBar"><h2>${title}</h2><button class="cta" id="copyForm">${ic("copy",16)} Sao chép mẫu</button></div>
-  <p>${lead}</p><pre id="template"># ${title}\n\n${lines.map(l=>`## ${l}\n[Điền nội dung]`).join('\n\n')}</pre></section>`;
+  <p>${lead}</p><pre id="template">${typeof lines==="string"?esc(lines):`# ${title}\n\n${lines.map(l=>`## ${l}\n[Điền nội dung]`).join('\n\n')}`}</pre></section>`;
 }
 function article(i){
   const n=notes[i], [tip,step]=applyTo[n.id];
-  const neighbor=(i,d)=>i<0?'':i===notes.length?`<a href="#tong-quan">Tổng quan ${ic("home",17)}</a>`:`<a href="#bai-${notes[i].id}">${d<0?ic("left",17):''}${names[i]}${d>0?ic("right",17):''}</a>`;
+  const neighbor=(i,d)=>i<0?'':i===notes.length?`<a href="#tong-quan">Tổng quan ${ic("map",17)}</a>`:`<a href="#bai-${notes[i].id}">${d<0?ic("left",17):''}${names[i]}${d>0?ic("right",17):''}</a>`;
   return `<article>${header(number(i+1)+' / '+n.title,esc(n.topic),prose(n.lead))}
     <div class="byline">${ic('book',17)}${n.author}</div>
     <figure><button id="chart" aria-label="Phóng to sơ đồ"><img src="${n.chart}" alt="${esc(n.caption)}"><span>${ic('expand',17)}</span></button>
     <figcaption>${esc(n.caption)}</figcaption></figure>
     <div class="textColumn">${n.parts.map(([title,text])=>`<section><h2>${esc(title)}</h2><p>${prose(text)}</p></section>`).join('')}
-    <section class="advice"><h2>Gợi ý áp dụng</h2><p>${tip}</p><div class="refs"><a href="#buoc-${step+1}">Bước ${step+1} · ${stages[step].title} ${ic('right',15)}</a><a href="#mau-${stages[step].template+1}">Xem mẫu ${ic('right',15)}</a></div></section>
+    <section class="advice"><h2>Đối chiếu với Work Hub</h2><p>${prose(tip)}</p><div class="refs"><a href="#buoc-${step+1}">Bước ${step+1} · ${stages[step].title} ${ic('right',15)}</a><a href="#mau-${stages[step].template+1}">Xem mẫu ${ic('right',15)}</a></div></section>
     <section class="sources"><h2>Nguồn đối chiếu</h2>${n.links.map(([name,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}${ic('up',16)}</a>`).join('')}</section></div>
     <div class="next">${neighbor(i-1,-1)}${neighbor(i+1,1)}</div></article>`;
 }
 
+
 let lastPage, timer, currentStep=0;
 function navigate(){
   const h=location.hash.slice(1);
-  if(h==='content'){ $('#content').focus(); return; }
+  if(h==='content'){ $('#content').focus();return; }
   $$('dialog[open]').forEach(d=>d.close());
   side(false);
   const m=h.match(/^(mau|tinh-huong|buoc)-(\d+)$/);
   const i=m?Number(m[2])-1:0;
   const index=noteIx(h.replace(/^bai-/,''));
-  let key='tong-quan', title='Tổng quan', parent='Sổ tay', page;
-  if(h.startsWith('bai-') && index>=0){
-    key=h; title=names[index]; parent=categories[Math.floor(index/3)];page=article(index);
+  let key='tong-quan',parent='Work Hub',page,title;
+  if(h.startsWith('bai-')&&index>=0){
+    key=h;title=names[index];parent='Tham khảo';page=article(index);
+    $('#references').open=true;
+  }else if(Object.hasOwn(chapters,h)){
+    key=h;parent=chapters[h].group;page=chapterPage(chapters[h]);
+  }else if(h==='nhat-ky'){
+    key=h;page=logPage();
   }else if(h==='tinh-huong'||m?.[1]==='tinh-huong'){
-    key='tinh-huong'; title='Chọn quy trình';page=cases(i===-1?-1:situations[i]?i:0);
+    key='tinh-huong';page=cases(i===-1?-1:situations[i]?i:0);
   }else if(h==='mau'||m?.[1]==='mau'){
-    key='mau';title='Mẫu thực hành';page=samples(forms[i]?i:0);
+    key='mau';page=samples(forms[i]?i:0);
   }else{
-    if(m?.[1]==='buoc'&&stages[i])currentStep=i;
-    else if(h!=='danh-sach')currentStep=0;
+    if(m?.[1]==='buoc'&&stages[i]){
+      currentStep=i;key=h;title=stages[i].title;parent='Agent workflow';
+    }else if(h!=='danh-sach')currentStep=0;
     page=home(currentStep,h==='danh-sach');
   }
+  title=title||entryName(key);
   $('#content').innerHTML=page;
   $('#crumb').innerHTML=`<a href="#tong-quan">${parent}</a>${ic("chev",13)}<span>${title}</span>`;
-  document.title=`${key==='tong-quan'?'Điều phối công việc cùng agent':title} · Ngôi nhà chung`;
+  document.title=`${key==='tong-quan'?'Agent Harness':title} · Work Hub`;
   $$('#menu a').forEach(a=>a.dataset.key===key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(lastPage!==key||h==='tong-quan'||h==='danh-sach')window.scrollTo(0,0);
-  if(m?.[1]==='buoc'&&stages[i]){
-    const box=$('#panels');
-    if(innerWidth<740||lastPage!=='tong-quan')box.scrollIntoView({block:'start'});
-    else if(box.getBoundingClientRect().bottom>innerHeight+75) $('.sectionBar').scrollIntoView({block:'start'});
-    $('.stage[aria-pressed="true"]').focus({preventScroll:true});
+  const active=$('#menu a[aria-current]');
+  if(active&&innerWidth>940){
+    const r=active.getBoundingClientRect();
+    if(r.top<0||r.bottom>innerHeight)active.scrollIntoView({block:'nearest'});
   }
+  if(key.startsWith('buoc-')){
+    const fromFlow=lastPage==='tong-quan'||lastPage?.startsWith('buoc-');
+    if(innerWidth<=760||!fromFlow)$('#panels').scrollIntoView({block:'start'});
+    else $('.sectionBar').scrollIntoView({block:'start'});
+  }else if(lastPage!==key||key==='tong-quan'){window.scrollTo(0,0)}
   if(m?.[1]==='tinh-huong'&&situations[i])$('.opened').scrollIntoView({block:'nearest'});
-  if(m?.[1]==='mau' && innerWidth<660) $('.sample').scrollIntoView({block:'start'});
+  if(m?.[1]==='mau'&&innerWidth<660) $('.sample').scrollIntoView({block:'start'});
   lastPage=key;
 }
 function side(show){
@@ -151,10 +211,12 @@ $('#side').addEventListener('click',e=>{if(e.target.closest('a'))side(false)});
 window.addEventListener('resize',()=>{if(innerWidth>940||!document.body.classList.contains("showSide"))side(false)});
 const normalize=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replaceAll("đ","d");
 const options= [
+  ...Object.entries(chapters).map(([k,c])=>[k,c.title,c.lead,JSON.stringify(c.sections)]),
+  ["nhat-ky","Nhật ký chạy thử","Từ test lỗi đến khi chờ duyệt",JSON.stringify(trace)],
   ...notes.map((n,i)=>['bai-'+n.id,names[i],n.topic,JSON.stringify([n.parts,n.lead,n.author,applyTo[n.id]])]),
   ...stages.map((s,i)=>['buoc-'+(i+1),'Bước '+(i+1)+' · '+s.title,s.question,JSON.stringify(s)]),
   ...situations.map(([t,a,b],i)=>['tinh-huong-'+(i+1),t,'Tình huống thực hành',a+' '+b]),
-  ...forms.map(([t,_,desc,lines],i)=>['mau-'+(i+1),'Mẫu · '+t,desc,lines.join(' ')])
+  ...forms.map(([t,_,desc,lines],i)=>['mau-'+(i+1),'Mẫu · '+t,desc,Array.isArray(lines)?lines.join(" "):lines])
 ];
 function search(){
   const words=normalize($('#query').value.trim()).split(/\s+/);
@@ -200,6 +262,7 @@ $$('dialog').forEach(d=>{
 $('#content').onclick=e=>{
   const b=e.target.closest('button');
   if(!b)return;
+  if(b.hasAttribute("data-copy"))copy(b.closest(".snippet").querySelector("pre").textContent);
   if(b.matches('[data-step]')){
     const step='buoc-'+(+b.dataset.step+1);
     if(location.hash==='#'+step)$('#panels').scrollIntoView();else location.hash=step;
@@ -213,11 +276,13 @@ $('#content').onclick=e=>{
   }
 };
 let printContent;
+let hiddenDetails=[];
 window.addEventListener("beforeprint",()=>{
-  if(lastPage==="tong-quan"){
+  hiddenDetails=$$("main details:not([open])");hiddenDetails.forEach(d=>d.open=true);
+  if(lastPage==="tong-quan"||lastPage.startsWith("buoc-")){
     printContent=$('#panels').innerHTML;$('#panels').innerHTML=stages.map(panel).join('');
   }
 });
-window.addEventListener("afterprint",()=>{if(printContent){$('#panels').innerHTML=printContent;printContent=null}});
+window.addEventListener("afterprint",()=>{hiddenDetails.forEach(d=>d.open=false);if(printContent){$('#panels').innerHTML=printContent;printContent=null}});
 window.addEventListener('hashchange',navigate);
 navigate();

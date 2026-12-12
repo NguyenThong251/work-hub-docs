@@ -1,66 +1,114 @@
-// Các tình huống và ví dụ thực hành do người biên soạn đề xuất.
+// Reference commands assume a trusted installation and a Git checkout.
+const profile = {
+  version: 1,
+  rules: ["Tổng tiền sau giảm giá phải lớn hơn hoặc bằng 0."],
+  checks: {unit:["python3","-m","unittest","-q"]},
+  approvals: 1
+};
+const delivery = {
+  goal: "Giới hạn tổng tiền sau giảm giá ở mức tối thiểu bằng 0.",
+  done: [{criterion:"Đơn 100 giảm 120 trả về 0, đơn 100 giảm 20 trả về 80.",check:"unit"}]
+};
 const stages = [
   {
-    title:"Chốt yêu cầu", owner:"Người giao việc", icon:"target",
-    question:"Người dùng cần làm được gì?",
-    action:"Viết một hành vi quan sát được, một trường hợp biên và phần nằm ngoài phạm vi. Thống nhất cách kiểm tra với người thực hiện trước khi chia việc.",
-    output:"Phiếu giao việc có tiêu chí chấp nhận. Nếu hai người hiểu khác nhau về kết quả mong đợi, làm rõ ngay ở bước này.",
-    example:"Nhân viên lọc đơn hàng theo ngày và tải tệp CSV. Tệp phải chứa đúng các đơn khớp bộ lọc, kể cả ở trang sau. Nếu không có đơn, tệp chỉ có dòng tiêu đề. Chưa hỗ trợ Excel.",
-    refs:["speckit","hashimoto"], template:0
+    title:"Tiếp nhận repo",owner:"Work Hub CLI",role:"cli",icon:"split",cmd:"project adopt",
+    question:"Gắn repo vào Work Hub",
+    action:"Agent xác nhận checkout và quyền thao tác với kỹ sư. Với repo đang có, chạy \`project adopt\` ở gốc clone chính. Dùng \`project new OWNER/REPO\` để tạo repo local hoặc \`project open OWNER/REPO\` để mở hay clone từ GitHub. Agent đọc hướng dẫn riêng để xác định phạm vi thay đổi.",
+    engine:"CLI bổ sung \`AGENTS.md\` và \`.workhub/profile.json\` còn thiếu. Nó ghi vị trí CLI vào Git config cục bộ nếu chưa có và cài hook ở vị trí trống. Repo mới chưa có lệnh kiểm tra.",
+    input:"Clone chính hoặc OWNER/REPO",output:"AGENTS.md · profile.json · workhub.cli · pre-push",
+    stop:"Nếu có \`onboarding.attention\`, kiểm tra hướng dẫn đang được ưu tiên. Với \`hook=external\`, tích hợp vào hook có sẵn. \`status=ready\` chỉ xác nhận checkout đã mở.",
+    code:'cd /path/to/work-hub\npython3 -B workhub.py project adopt --path /path/to/project\npython3 -B workhub.py rules --path /path/to/project',
+    source:"community/projects.py · prepare, inspect / community/harness.py · adopt, describe, hook_status",
+    example:"Repo thử nghiệm được tạo bằng \`project new demo/discount\`. Kết quả là \`ready\` và \`hook=installed\`. Sau đó người thực hiện đăng ký check \`unit\` trong profile.",
+    refs:["speckit"],template:5
   },
   {
-    title:"Chia việc", owner:"Người điều phối", icon:"split",
-    question:"Việc nào có thể chạy song song?",
-    action:"Vẽ quan hệ phụ thuộc. Chỉ định một người chịu trách nhiệm cho mỗi đầu ra và tách vùng làm việc của các nhánh chạy đồng thời. Chốt nơi tích hợp trước khi bắt đầu.",
-    output:"Danh sách việc có đầu vào, chủ sở hữu và điều kiện mở khóa. Khi thay đổi giao diện dùng chung, báo cho các nhánh phụ thuộc.",
-    example:"Chốt tên cột và tham số lọc trước. Sau đó một nhánh viết API, một nhánh làm nút tải bằng dữ liệu mẫu. Chỉ kiểm thử xuyên suốt khi cả hai dùng cùng hợp đồng dữ liệu.",
-    refs:["symphony","hashimoto"], template:1
+    title:"Nạp ngữ cảnh",owner:"Agent",role:"agent",icon:"book",cmd:"onboard",
+    question:"Xác nhận trạng thái đầu phiên",
+    action:"Agent đọc \`AGENTS.md\` tại gốc dự án. Kiểm tra đường dẫn \`workhub.cli\` thuộc bản cài đặt tin cậy. Đối chiếu yêu cầu với luật chung, hướng dẫn trong repo, mục tiêu trước đó, nhánh đích và phần đang sửa.",
+    engine:"Lệnh \`onboard\` chỉ đọc. Kết quả gồm đường dẫn repo, branch, HEAD, rules, workflow, profile và delivery trên đĩa. Agent tự xem trạng thái Git, diff, tài liệu và quyết định của phiên trước.",
+    input:"Yêu cầu hiện tại · AGENTS.md · checkout",output:"Phạm vi làm việc · nhánh · HEAD · việc còn dở",
+    stop:"Nếu chưa có commit thì \`head=null\`. Nếu \`delivery=null\`, cần xác định mục tiêu mới. Khi mục tiêu cũ mâu thuẫn với yêu cầu hiện tại, làm rõ trước khi sửa.",
+    code:'git config --local --get workhub.cli\n# Sau khi kiểm tra đường dẫn\ncli="$(git config --local --get workhub.cli)"\npython3 -B "$cli" onboard --path .\ngit status --short --branch\ngit diff\ngit diff --cached',
+    source:"AGENTS.md / community/AGENTS.md / community/harness.py · onboard, profile_at",
+    example:"Trên nhánh \`fix/discount\`, agent thấy HEAD bằng B và chưa có delivery. Agent đọc hàm tính giá, xác định phép trừ có thể tạo số âm và chọn kiểm thử đơn vị.",
+    refs:["anthropic","lewi"],template:2
   },
   {
-    title:"Triển khai", owner:"Kỹ sư & agent", icon:"code",
-    question:"Phiên làm việc này nên hoàn thành phần nào?",
-    action:"Đọc yêu cầu, quy tắc repo, trạng thái Git và ghi chú gần nhất. Chạy thử luồng hiện có. Chọn một phần nhỏ, viết kiểm thử và sửa mã trong phạm vi được giao.",
-    output:"Một thay đổi có thể kiểm tra riêng. Nếu phải dừng, lưu commit hoặc vị trí phần việc dở cùng bước tái hiện và việc tiếp theo.",
-    example:"Agent phụ trách API dựng dữ liệu 23 đơn, mỗi trang 10 đơn. Agent xác nhận lỗi chỉ xuất 10 dòng, sau đó sửa cách truy vấn để lấy đủ các đơn khớp điều kiện.",
-    refs:["anthropic","lewi"], template:2
+    title:"Lập kế hoạch",owner:"Agent",role:"agent",icon:"target",cmd:"delivery.json",
+    question:"Chuyển yêu cầu thành tiêu chí kiểm tra được",
+    action:"Agent khảo sát đường đi của dữ liệu, xác định module bị ảnh hưởng và chia việc theo đầu ra. Chốt phần ngoài phạm vi, thứ tự phụ thuộc, người tích hợp và tiêu chí chấp nhận. Ghi mục tiêu vào \`goal\`, nối từng \`done[].criterion\` với tên check đã đăng ký.",
+    engine:"Work Hub đọc yêu cầu khi chạy \`review\` và \`verify\`. Mỗi thay đổi cần delivery mới so với base và ít nhất một check. Agent và người duyệt đánh giá check có thực sự chứng minh tiêu chí hay không.",
+    input:"Yêu cầu · quy tắc repo · profile.checks",output:".workhub/delivery.json · kế hoạch theo phụ thuộc",
+    stop:"Thiếu check, dùng tên chưa đăng ký hoặc giữ nguyên delivery so với base sẽ khiến \`verify\` thiếu bằng chứng. Cập nhật đúng file rồi commit.",
+    code:JSON.stringify(delivery,null,2), file:".workhub/delivery.json",
+    source:"community/policy.py · validate_delivery / community/evidence.py · requirements",
+    example:"Tách việc thành hai phần. Viết test cho mức giảm vượt giá gốc và cho trường hợp giảm thông thường. Sau đó chỉnh hàm tính giá, giữ nguyên hợp đồng của hàm.",
+    refs:["speckit","symphony"],template:6
   },
   {
-    title:"Kiểm chứng", owner:"Agent & CI", icon:"check",
-    question:"Có thể tái hiện kết quả trên đúng phiên bản không?",
-    action:"Chạy lại ca lỗi, test hồi quy và luồng người dùng trên phiên bản cần duyệt. Ghi lệnh, mã commit, kết quả mong đợi và thực tế. Phân biệt lỗi sản phẩm với lỗi môi trường.",
-    output:"Bằng chứng có thể chạy lại. Nếu kiểm tra sai, trả về bước triển khai. Nếu vượt giới hạn thử lại đã thống nhất, chuyển cho kỹ sư kèm log.",
-    example:"So sánh tập mã đơn trong tệp với 23 mã mong đợi. Thử thêm bộ lọc không có kết quả, tên có dấu và trường chứa dấu phẩy. Ghi lại phiên bản đã thử.",
-    refs:["harness","willison","stripe"], template:3
+    title:"Triển khai",owner:"Agent",role:"agent",icon:"code",cmd:"code + test",
+    question:"Tái hiện lỗi, sửa mã và tạo commit",
+    action:"Agent đọc mã, viết hoặc cập nhật test, tái hiện hành vi sai, thay đổi phần nhỏ nhất cần thiết và chạy test mục tiêu. Xem lại diff đã stage, giữ thay đổi ngoài phạm vi ở nguyên trạng. Viết tiêu đề và nội dung commit bằng tiếng Anh.",
+    engine:"Đây là công việc của agent trong checkout bằng editor, Git và công cụ dự án. Lệnh \`onboard\` cung cấp ngữ cảnh. Không có lệnh CLI tự phân công phiên hoặc sinh mã thay agent.",
+    input:"Kế hoạch · tiêu chí · mã hiện tại",output:"Mã thực thi · test hồi quy · commit ứng viên",
+    stop:"Nếu chỉ chạy test trên file chưa commit, chưa có bằng chứng cho SHA gửi lên. Nếu dừng giữa chừng, ghi quyết định, đường dẫn file dở và bước tái hiện cho phiên kế tiếp.",
+    code:'python3 -m unittest -q\ngit diff --check\ngit add -- discount.py test_discount.py .workhub/delivery.json\ngit diff --cached\ngit commit -m "fix: clamp discounted totals at zero"',
+    source:"community/AGENTS.md · quy trình của agent / Git và test runner của repo",
+    example:"Trong repo thử nghiệm, H1 ghi test thất bại để tái hiện lỗi. H2 đổi phép tính sang \`max(0, price - discount)\`. Hai lần chạy riêng giúp quan sát cách hook xử lý từng SHA.",
+    refs:["hashimoto","willison"],template:1
   },
   {
-    title:"Duyệt và gộp", owner:"Người duyệt", icon:"merge",
-    question:"Bản sắp gộp có đúng là bản đã kiểm tra?",
-    action:"Đọc diff, đối chiếu tiêu chí với bằng chứng và kiểm tra phản hồi trên PR. Xác nhận nhánh đích, commit mới nhất, CI và lượt duyệt mà repo yêu cầu trước khi gộp.",
-    output:"Commit trên nhánh đích và kết quả kiểm tra sau khi gộp. Nếu có sửa đổi mới, kiểm lại phạm vi bị ảnh hưởng và lấy lượt duyệt cần thiết.",
-    example:"Người duyệt phát hiện nút tải bỏ mất ngày kết thúc. Trả lại nhánh giao diện, bổ sung ca kiểm tra, chạy lại toàn luồng rồi đối chiếu commit trên nhánh đích.",
-    refs:["stripe","willison","symphony"], template:3
+    title:"Rà soát diff",owner:"Agent",role:"agent",icon:"search",cmd:"review",
+    question:"Đọc toàn bộ thay đổi giữa base và head",
+    action:"Agent xác định nhánh đích, xác nhận ref đã được cập nhật và đọc diff gồm file xóa, cấu hình, quyền và test. Đối chiếu từng tiêu chí với thay đổi. Ghi phát hiện kèm vị trí và cách tái hiện.",
+    engine:"CLI tính merge-base duy nhất, liệt kê file thay đổi, chạy \`git diff --check\`, kết hợp profile hai đầu và tìm bằng chứng còn hiệu lực. \`review\` không chạy lệnh dự án. Với commit đầu tiên, \`--base EMPTY\` so với cây Git rỗng.",
+    input:"Nhánh đích hoặc commit · HEAD",output:"base · head · changed_files · diff_check · missing",
+    stop:"\`needs_review\` cho biết có diff để đọc. Xem cả \`missing\` và \`tests\`. Nếu \`changes_requested\`, xử lý lỗi rồi tạo commit mới. \`no_changes\` cần kiểm lại mốc so sánh.",
+    code:'python3 -B "$cli" review --path . --base main --head HEAD\ngit diff --no-renames main...HEAD',
+    source:"community/review.py · inspect / community/harness.py · combine / community/evidence.py · restore",
+    example:"Với B → H1, CLI báo \`needs_review\`, \`tests=not_run\`. Khi chuyển sang H2, kết quả của H1 không áp dụng cho H2.",
+    refs:["willison","lewi"],template:3
   },
   {
-    title:"Phát hành", owner:"Người vận hành", icon:"flag",
-    question:"Khi nào có thể bật tính năng cho người dùng?",
-    action:"Kiểm tra đủ các thay đổi liên quan, quyền phát hành và phương án khôi phục. Chọn nhóm thử, tín hiệu quan sát và người có quyền quyết định dừng.",
-    output:"Biên bản phát hành ghi phiên bản, thời điểm, kết quả kiểm tra thực tế và cách quay lại. Ghi nhận riêng trường hợp đã gộp nhưng chưa triển khai.",
-    example:"Bật xuất CSV cho nhóm thử. Đối chiếu số đơn và thời gian tạo tệp. Nếu xuất sai dữ liệu, tắt tính năng, giữ bằng chứng và giao lại ca lỗi cho người phụ trách.",
-    refs:["kubernetes","harness"], template:4
+    title:"Chạy kiểm tra",owner:"Work Hub CLI",role:"cli",icon:"check",cmd:"verify",
+    question:"Chạy bộ kiểm tra trên đúng commit",
+    action:"Agent đọc lệnh và mã sẽ chạy, chuẩn bị môi trường phù hợp rồi gọi \`verify\`. Đọc kết quả của từng check, tái hiện nguyên nhân, sửa mã hoặc test và quay lại bước rà soát khi có thay đổi.",
+    engine:"CLI xóa bằng chứng cũ của head trước lần thử. Khi đủ điều kiện, nó clone tạm repo, checkout chính xác SHA và chạy tuần tự các mảng lệnh. Mỗi lệnh tối đa 900 giây, lưu mã thoát và tối đa 4096 byte cuối của log.",
+    input:"Commit ứng viên · profile đã kết hợp · delivery",output:"results · tests · workhub-evidence/<head>.json",
+    stop:"\`changes_requested\` nếu kiểm tra thất bại. \`insufficient_evidence\` nếu thiếu điều kiện. \`ready_for_review\` cho phép chuẩn bị gửi nhánh theo quyền được giao. Clone tạm vẫn dùng quyền người chạy, mã chưa tin cậy cần môi trường cô lập.",
+    code:'python3 -B "$cli" verify --path . --base main --head HEAD\ngit rev-parse --path-format=absolute --git-common-dir',
+    source:"community/evidence.py · verify, run_check, fingerprint, evidence_path",
+    example:"H1 có \`unit.exit_code=1\`. Agent dùng đầu ra để sửa hàm. H2 có \`unit.exit_code=0\`, trả về \`ready_for_review\` và có bằng chứng riêng cho H2.",
+    refs:["harness","stripe"],template:3
+  },
+  {
+    title:"Gửi nhánh",owner:"Git hook",role:"git",icon:"handoff",cmd:"pre-push",
+    question:"Kiểm tra đúng SHA trước khi gửi nhánh",
+    action:"Khi được giao quyền push, agent xác nhận remote, nhánh đích và commit. Git gọi hook trong quá trình push. Nếu được yêu cầu tạo PR, agent ghi phạm vi, rủi ro, bằng chứng và phần còn thiếu.",
+    engine:"Hook dự án đọc từng ref qua stdin và kiểm bằng chứng local cho SHA đầu nhánh hoặc tag thực sự gửi. Hook bỏ qua ref bị xóa. Hook kiểm tra kết quả test, còn lượt duyệt độc lập do \`gate\` kiểm riêng.",
+    input:"Ref Git · SHA sắp gửi · bằng chứng local",output:"Nhánh trên remote hoặc lỗi chặn từ hook",
+    stop:"Thiếu kết quả đạt hoặc bằng chứng cũ thì dừng push, chạy lại \`verify\` trên đúng commit. Nếu hook là \`external\`, kiểm tra hook đó có gọi Work Hub hay chưa.",
+    code:'git remote -v\ngit status --short --branch\ngit rev-parse HEAD\n# Chỉ thực hiện khi đã được giao quyền gửi nhánh\ngit push origin HEAD:refs/heads/fix/discount',
+    source:"community/harness.py · hook_status / community/evidence.py · pre_push, read_record",
+    example:"Demo dùng remote Git tạm trên máy. Push H1 bị hook chặn, remote vẫn trống. Push H2 thành công và ref trên remote trỏ đúng H2.",
+    refs:["stripe","symphony"],template:3
+  },
+  {
+    title:"Duyệt & tích hợp",owner:"Reviewer",role:"git",icon:"merge",cmd:"gate",
+    question:"Đối chiếu lượt duyệt, CI và điều kiện tích hợp",
+    action:"Reviewer độc lập đọc diff, test và bằng chứng. Agent xử lý phản hồi và đối chiếu lại hai SHA. Chỉ merge khi có quyền, đủ điều kiện và đã kiểm tra đúng commit trên máy chủ. Sau merge, kiểm tra lại nhánh đích. Deploy cần yêu cầu riêng.",
+    engine:"\`gate\` đọc lại bằng chứng và có thể nhận file review đáng tin cậy ngoài checkout. Lượt duyệt trùng email hoặc từ tác giả commit không được tính. \`request_changes\` chặn duyệt. File local không xác thực danh tính GitHub.",
+    input:"base · head · tests · reviews thực tế",output:"passed / insufficient_evidence / changes_requested",
+    stop:"Khi thiếu người duyệt, giữ yêu cầu ở trạng thái chờ. Khi đổi SHA, kiểm tra và duyệt lại. \`passed\` là kết luận cục bộ. Chính sách trên máy chủ, thao tác merge và deploy là các bước riêng.",
+    code:'python3 -B "$cli" gate --path . --base main --head HEAD\n# Khi đã có bằng chứng duyệt thật ngoài checkout\npython3 -B "$cli" gate --path . --base main --head HEAD --reviews /path/outside/reviews.json',
+    source:"community/evidence.py · gate / community/GITHUB-APP.md · tích hợp tùy chọn",
+    example:"H2 đã push được nhưng \`gate\` trả \`insufficient_evidence\` vì có 0/1 lượt duyệt độc lập. Kịch bản dừng ở đây, chưa gộp hay phát hành.",
+    refs:["kubernetes","willison"],template:3
   }
 ];
-
-const situations = [
-  ["Yêu cầu còn mơ hồ", "Chốt một ví dụ đầu vào và đầu ra. Tách mô tả hành vi khỏi lựa chọn kỹ thuật, rồi viết từng việc kèm cách thử.", "Khi chưa thống nhất cách nhận biết kết quả đúng, giữ việc ở bước làm rõ.", ["speckit","hashimoto"],0],
-  ["Nhiều agent cùng làm", "Chia theo đầu ra, chỉ rõ tài liệu hoặc API mỗi việc cần. Tách nhánh và giới hạn vùng file được sửa. Cho chạy song song các việc không chờ nhau.", "Khi hai nhánh sửa chung một hợp đồng, dừng nhánh phụ thuộc và chọn một người chốt hợp đồng.", ["symphony","hashimoto"],1],
-  ["Đổi phiên, thiếu ngữ cảnh", "Mở ghi chú gần nhất, đối chiếu commit và diff thực tế. Chạy thử chức năng nền rồi chọn đúng một việc còn dở.", "Nếu ghi chú lệch với mã hiện tại, tái hiện lại và sửa ghi chú trước khi tiếp tục.", ["anthropic","lewi"],2],
-  ["CI lỗi lặp lại", "Đọc lỗi đầu tiên, đối chiếu với lần chạy gần nhất và thử tái hiện tại máy. Ghi lại giả thuyết trước mỗi lần sửa.", "Dừng khi đạt giới hạn thử đã thống nhất hoặc khi cần thêm quyền. Chuyển log, phiên bản và những cách đã thử cho kỹ sư.", ["stripe","harness"],3],
-  ["Đã sửa nhưng khó chứng minh", "Tạo ví dụ nhỏ nhất làm lộ lỗi. Chạy trên bản cũ và bản mới với cùng dữ liệu, lưu đầu ra rồi thêm test hồi quy.", "Nếu người khác chưa thể chạy lại, bổ sung dữ liệu, phiên bản và lệnh còn thiếu trước khi xin duyệt.", ["willison","harness","lewi"],3],
-  ["Một tính năng trải qua nhiều PR", "Lập danh sách các PR bắt buộc, chủ sở hữu và thứ tự gộp. Kiểm tra toàn luồng ở phiên bản tích hợp và chuẩn bị cách khôi phục.", "Hoãn phát hành nếu còn thiếu PR bắt buộc hoặc chưa xác định được người ra quyết định khi có sự cố.", ["kubernetes","symphony"],4]
-];
-
 const forms = [
-  ["Phiếu giao việc","target","Làm rõ đầu ra trước khi chọn cách triển khai.",[
+  ["Phạm vi tác vụ","target","Làm rõ đầu ra trước khi chọn cách triển khai.",[
     "Người dùng và nhu cầu","Hành vi mong đợi","Dữ liệu đầu vào và kết quả mẫu","Trường hợp biên","Ngoài phạm vi","Người chịu trách nhiệm","Tiêu chí chấp nhận và cách kiểm tra"
   ]],
   ["Kế hoạch điều phối","split","Tách việc độc lập và làm rõ thứ tự phụ thuộc.",[
@@ -72,19 +120,7 @@ const forms = [
   ["Bằng chứng kiểm duyệt","check","Để người khác tái hiện kết quả và quyết định duyệt.",[
     "Yêu cầu và tiêu chí","Nhánh đích / SHA gốc / SHA cần duyệt","Phạm vi thay đổi và rủi ro","Dữ liệu mẫu và môi trường","Lệnh tái hiện / mong đợi / kết quả trước và sau","CI và liên kết bằng chứng","Phát hiện cần sửa","Người duyệt và quyết định thực tế","Commit sau khi gộp và kết quả kiểm tra lại"
   ]],
-  ["Kế hoạch phát hành","flag","Tách quyết định gộp mã khỏi quyết định đưa vào sử dụng.",[
-    "Phiên bản / môi trường / người phụ trách","Danh sách PR và trạng thái tích hợp","Điều kiện cho phép phát hành","Cách bật và nhóm người dùng thử","Tín hiệu cần theo dõi và giới hạn dừng","Cách tắt tính năng hoặc khôi phục","Ai quyết định tiếp tục hay dừng","Kết quả sau phát hành và việc cần theo dõi"
+  ["Kiểm tra sau merge","flag","Tách quyết định gộp mã khỏi quyết định đưa vào sử dụng.",[
+    "SHA sau merge / môi trường / người phụ trách","Danh sách PR và trạng thái tích hợp","Điều kiện cho phép phát hành","Cách bật và nhóm người dùng thử","Tín hiệu cần theo dõi và giới hạn dừng","Cách tắt tính năng hoặc khôi phục","Ai quyết định tiếp tục hay dừng","Kết quả sau phát hành và việc cần theo dõi"
   ]]
 ];
-
-const applyTo = {
-  stripe:["Chốt trước số lần cho phép tự sửa lỗi CI. Khi chuyển cho kỹ sư, giữ lại log đầu tiên và từng bản sửa đã thử. Hai lượt là lựa chọn của Stripe trong ví dụ này.",3],
-  symphony:["Gắn điều kiện bắt đầu cho mỗi việc đang chờ. Khi một nhánh hoàn tất, kiểm tra đầu ra mà nhánh kế tiếp sẽ dùng trước khi mở khóa.",1],
-  hashimoto:["Giao cho agent một việc có đầu ra đọc được, chẳng hạn báo cáo ba lỗi thường gặp. Đặt trước thời điểm xem kết quả và những hành động cần người quyết định.",1],
-  lewi:["Ghi lệnh, kết quả và lý do lựa chọn vào cùng một tài liệu. Thêm một dòng cho hướng thất bại để phiên sau biết vì sao không nên thử lại.",2],
-  anthropic:["Trước khi đóng phiên, ghi cách khởi động, commit và luồng còn lỗi. Phiên kế tiếp chạy lại một ca cơ bản rồi chọn một hành vi chưa đạt để hoàn thành.",2],
-  speckit:["Thử viết đặc tả sao cho vẫn đúng khi thay thư viện. Đưa tên công nghệ vào kế hoạch, rồi tách việc triển khai theo tiêu chí có thể kiểm chứng.",0],
-  harness:["Dùng cùng dữ liệu và điều kiện chạy khi so sánh trước và sau. Gắn ảnh hoặc log với phiên bản thực sự đang chạy để tránh lẫn giữa các nhánh.",3],
-  willison:["Lưu một lệnh tái hiện ngắn, dữ liệu mẫu và hai đầu ra. Nhờ người khác chạy lại trên môi trường sạch trước khi kết luận lỗi đã được sửa.",3],
-  kubernetes:["Tạo một mục theo dõi cho toàn tính năng. Tại mốc chốt phạm vi, kiểm kế hoạch. Tại mốc chốt mã, đối chiếu từng PR và thử phương án khôi phục.",5]
-};
