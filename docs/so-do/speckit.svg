@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="323" viewBox="0 0 1000 323" role="img" aria-labelledby="speckit-name speckit-description" style="max-width:100%;height:auto;font-family:Arial,Helvetica,sans-serif">
+<title id="speckit-name">GitHub Spec Kit</title><desc id="speckit-description">Luồng tối thiểu trong README của Spec Kit. Nhóm có thể bổ sung bước làm rõ yêu cầu hoặc rà tính nhất quán.</desc>
+<defs><marker id="speckit-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#496872"/></marker></defs>
+<rect width="100%" height="100%" fill="#F7FAFA"/>
+<path d="M 282 58 L 378 58" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#speckit-arrow)"/>
+<path d="M 622 58 L 718 58" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#speckit-arrow)"/>
+<path d="M 840 92 L 840 171" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#speckit-arrow)"/>
+<path d="M 718 205 L 622 205" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#speckit-arrow)"/>
+<path d="M 378 205 L 272 205" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#speckit-arrow)"/>
+<path d="M 555 239 L 555 279 Q 555 289 545 289 L 455 289 Q 445 289 445 279 L 445 239" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#speckit-arrow)"/>
+<g class="node"><rect x="38" y="24" width="244" height="68" rx="13" fill="#E7EFFA" stroke="#88A6CA" stroke-width="1.45"/>
+<text x="160" y="53" font-size="17" font-weight="600" text-anchor="middle" fill="#22476B">Thống nhất nguyên tắc</text>
+<text x="160" y="75" font-size="17" font-weight="600" text-anchor="middle" fill="#22476B">của dự án</text>
+</g>
+<g class="node"><rect x="378" y="24" width="244" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="500" y="53" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Viết đặc tả hành vi</text>
+<text x="500" y="75" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">trong spec.md</text>
+</g>
+<g class="node"><rect x="718" y="24" width="244" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="840" y="53" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Chọn cách triển khai</text>
+<text x="840" y="75" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">trong plan.md</text>
+</g>
+<g class="node"><rect x="718" y="171" width="244" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="840" y="200" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Chia đầu việc</text>
+<text x="840" y="222" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">trong tasks.md</text>
+</g>
+<g class="node"><rect x="378" y="171" width="244" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="500" y="200" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Triển khai và</text>
+<text x="500" y="222" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">đối chiếu với đặc tả</text>
+</g>
+<g class="node"><rect x="48" y="171" width="224" height="68" rx="13" fill="#DFF3EB" stroke="#62A692" stroke-width="1.45"/>
+<text x="160" y="211" font-size="17" font-weight="600" text-anchor="middle" fill="#125245">Đã đáp ứng đặc tả</text>
+</g>
+<g class="edge-label"><rect x="303" y="193" width="45" height="24" rx="8" fill="#F7FAFA"/><text x="325" y="210" text-anchor="middle" fill="#3A5964" font-weight="600" font-size="15">Đạt</text></g>
+<g class="edge-label"><rect x="458" y="277" width="84" height="24" rx="8" fill="#F7FAFA"/><text x="500" y="294" text-anchor="middle" fill="#3A5964" font-weight="600" font-size="15">Sửa tiếp</text></g>
+</svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="457" viewBox="0 0 1000 457" role="img" aria-labelledby="symphony-name symphony-description" style="max-width:100%;height:auto;font-family:Arial,Helvetica,sans-serif">
+<title id="symphony-name">OpenAI Symphony</title><desc id="symphony-description">Luồng minh họa một thay đổi có PR. Một phiếu nghiên cứu có thể kết thúc bằng báo cáo.</desc>
+<defs><marker id="symphony-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#496872"/></marker></defs>
+<rect width="100%" height="100%" fill="#F7FAFA"/>
+<path d="M 250 58 L 372 58" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#symphony-arrow)"/>
+<path d="M 600 58 L 740 58" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#symphony-arrow)"/>
+<path d="M 780 92 L 780 117 Q 780 127 770 127 L 496 127 Q 486 127 486 117 L 486 92" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#symphony-arrow)"/>
+<path d="M 844 92 L 844 167" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#symphony-arrow)"/>
+<path d="M 735 201 L 604 201" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#symphony-arrow)"/>
+<path d="M 368 201 L 250 201" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#symphony-arrow)"/>
+<path d="M 145 235 L 145 331" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#symphony-arrow)"/>
+<path d="M 250 365 L 377 365" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#symphony-arrow)"/>
+<path d="M 486 331 L 486 294 Q 486 284 476 284 L 202 284 Q 192 284 192 294 L 192 331" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#symphony-arrow)"/>
+<path d="M 595 365 L 734 365" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#symphony-arrow)"/>
+<g class="node"><rect x="40" y="24" width="210" height="68" rx="13" fill="#E7EFFA" stroke="#88A6CA" stroke-width="1.45"/>
+<text x="145" y="53" font-size="17" font-weight="600" text-anchor="middle" fill="#22476B">Kỹ sư nêu</text>
+<text x="145" y="75" font-size="17" font-weight="600" text-anchor="middle" fill="#22476B">kết quả cần đạt</text>
+</g>
+<g class="node"><rect x="372" y="24" width="228" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="486" y="53" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Agent nghiên cứu</text>
+<text x="486" y="75" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">và lập kế hoạch</text>
+</g>
+<g class="node"><rect x="740" y="24" width="208" height="68" rx="13" fill="#FFF5E5" stroke="#B97B36" stroke-width="1.45" stroke-dasharray="5 3"/>
+<text x="844" y="53" font-size="17" font-weight="600" text-anchor="middle" fill="#7E4D1B">Kế hoạch</text>
+<text x="844" y="75" font-size="17" font-weight="600" text-anchor="middle" fill="#7E4D1B">được duyệt?</text>
+</g>
+<g class="node"><rect x="735" y="167" width="218" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="844" y="196" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Ghi phiếu và</text>
+<text x="844" y="218" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">quan hệ phụ thuộc</text>
+</g>
+<g class="node"><rect x="368" y="167" width="236" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="486" y="196" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Symphony chọn việc</text>
+<text x="486" y="218" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">đủ điều kiện chạy</text>
+</g>
+<g class="node"><rect x="40" y="167" width="210" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="145" y="196" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Mỗi việc có một</text>
+<text x="145" y="218" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">workspace riêng</text>
+</g>
+<g class="node"><rect x="40" y="331" width="210" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="145" y="360" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Cập nhật Workpad,</text>
+<text x="145" y="382" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">làm và chạy test</text>
+</g>
+<g class="node"><rect x="377" y="331" width="218" height="68" rx="13" fill="#FFF5E5" stroke="#B97B36" stroke-width="1.45" stroke-dasharray="5 3"/>
+<text x="486" y="360" font-size="17" font-weight="600" text-anchor="middle" fill="#7E4D1B">Người duyệt</text>
+<text x="486" y="382" font-size="17" font-weight="600" text-anchor="middle" fill="#7E4D1B">chấp nhận PR?</text>
+</g>
+<g class="node"><rect x="734" y="331" width="220" height="68" rx="13" fill="#DFF3EB" stroke="#62A692" stroke-width="1.45"/>
+<text x="844" y="360" font-size="17" font-weight="600" text-anchor="middle" fill="#125245">Merge và cập nhật</text>
+<text x="844" y="382" font-size="17" font-weight="600" text-anchor="middle" fill="#125245">trạng thái phiếu</text>
+</g>
+<g class="edge-label"><rect x="594" y="115" width="89" height="24" rx="8" fill="#F7FAFA"/><text x="638" y="132" text-anchor="middle" fill="#3A5964" font-weight="600" font-size="15">Chỉnh lại</text></g>
+<g class="edge-label"><rect x="813" y="121" width="63" height="24" rx="8" fill="#F7FAFA"/><text x="844" y="138" text-anchor="middle" fill="#3A5964" font-weight="600" font-size="15">Duyệt</text></g>
+<g class="edge-label"><rect x="299" y="272" width="82" height="24" rx="8" fill="#F7FAFA"/><text x="340" y="289" text-anchor="middle" fill="#3A5964" font-weight="600" font-size="15">Cần sửa</text></g>
+<g class="edge-label"><rect x="611" y="353" width="104" height="24" rx="8" fill="#F7FAFA"/><text x="663" y="370" text-anchor="middle" fill="#3A5964" font-weight="600" font-size="15">Chấp nhận</text></g>
+</svg>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ngôi nhà chung · Sổ tay điều phối workflow</title>
+<meta name="description" content="Hướng dẫn điều phối công việc cùng agent từ yêu cầu đến phát hành. Chín bài tham khảo, sơ đồ, tình huống và mẫu thực hành bằng tiếng Việt.">
+<meta name="theme-color" content="#155e4d">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="notes.js"></script>
+<script defer src="guide.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<a href="#content" class="skip">Đến nội dung</a>
+<div id="shade" hidden></div>
+<aside id="side">
+  <a class="brand" href="#tong-quan"><img width="42" height="42" src="mark.svg" alt=""><span>Ngôi nhà chung<small>Sổ tay kỹ thuật</small></span></a>
+  <button id="searchButton" aria-label="Tìm trong sổ tay" type="button">Tìm trong sổ tay</button>
+  <nav id="menu" aria-label="Mục lục"></nav>
+  <a class="github" href="https://github.com/NguyenThong251/work-hub-docs" rel="noopener" target="_blank">Tài liệu trên GitHub</a>
+</aside>
+<div class="body">
+<header id="bar">
+  <button id="hamburger" aria-label="Mở mục lục" aria-controls="side" aria-expanded="false"></button>
+  <div id="crumb"></div>
+  <div class="actions">
+   <button aria-label="Tìm kiếm" title="Tìm kiếm" id="smallSearch"></button>
+   <button id="share" title="Sao chép liên kết" aria-label="Sao chép liên kết"></button>
+   <button id="print" title="In hoặc lưu PDF" aria-label="In hoặc lưu PDF"></button>
+  </div>
+</header>
+<main tabindex="-1" id="content"><noscript>Hãy bật JavaScript hoặc <a href="https://github.com/NguyenThong251/work-hub-docs#readme">đọc các bài Markdown trên GitHub</a>.</noscript></main>
+</div>
+<dialog id="search" aria-label="Tìm trong sổ tay">
+ <div class="searchLine"><input type="search" id="query" placeholder="Tìm bài viết, tình huống, mẫu…" aria-label="Từ khóa"><button class="close" aria-label="Đóng tìm kiếm">Esc</button></div>
+ <div id="results"></div>
+</dialog>
+<dialog id="zoom" aria-label="Phóng to sơ đồ"><div class="zoomLine"><strong></strong><button id="less" aria-label="Thu nhỏ">−</button><button id="level" title="Vừa màn hình"></button><button id="more" aria-label="Phóng to">+</button><button class="close" aria-label="Đóng sơ đồ">×</button></div><div class="viewport"><img alt=""></div></dialog>
+<dialog id="manual" aria-label="Sao chép thủ công"><button class="close">Đóng</button><p>Chọn nội dung bên dưới để sao chép.</p><textarea readonly></textarea></dialog>
+<div id="notice" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="368" viewBox="0 0 1000 368" role="img" aria-labelledby="hashimoto-name hashimoto-description" style="max-width:100%;height:auto;font-family:Arial,Helvetica,sans-serif">
+<title id="hashimoto-name">Mitchell Hashimoto</title><desc id="hashimoto-description">Hai nhánh buổi sáng diễn ra song song. Một nhánh là việc của kỹ sư, nhánh kia là việc của agent.</desc>
+<defs><marker id="hashimoto-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#496872"/></marker></defs>
+<rect width="100%" height="100%" fill="#F7FAFA"/>
+<path d="M 262 57 L 383 57" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#hashimoto-arrow)"/>
+<path d="M 631 57 L 735 57" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#hashimoto-arrow)"/>
+<path d="M 807 91 L 807 177 Q 807 187 797 187 L 629 187" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#hashimoto-arrow)"/>
+<path d="M 893 91 L 893 297 Q 893 307 883 307 L 629 307" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#hashimoto-arrow)"/>
+<path d="M 385 187 L 330 187 Q 320 187 320 197 L 320 216 Q 320 226 310 226 L 258 226" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#hashimoto-arrow)"/>
+<path d="M 385 307 L 330 307 Q 320 307 320 297 L 320 268 Q 320 258 310 258 L 258 258" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#hashimoto-arrow)"/>
+<g class="node"><rect x="32" y="23" width="230" height="68" rx="13" fill="#E7EFFA" stroke="#88A6CA" stroke-width="1.45"/>
+<text x="147" y="52" font-size="17" font-weight="600" text-anchor="middle" fill="#22476B">Cuối ngày</text>
+<text x="147" y="74" font-size="17" font-weight="600" text-anchor="middle" fill="#22476B">Giao việc khảo sát</text>
+</g>
+<g class="node"><rect x="383" y="23" width="248" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="507" y="52" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Agent nghiên cứu,</text>
+<text x="507" y="74" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">phân loại issue và PR</text>
+</g>
+<g class="node"><rect x="735" y="23" width="230" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="850" y="52" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Sáng hôm sau</text>
+<text x="850" y="74" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Chọn việc ưu tiên</text>
+</g>
+<g class="node"><rect x="385" y="153" width="244" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="507" y="182" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Một agent làm nền</text>
+<text x="507" y="204" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">việc đã rõ</text>
+</g>
+<g class="node"><rect x="385" y="273" width="244" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="507" y="302" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Kỹ sư tập trung</text>
+<text x="507" y="324" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">vào vấn đề khó</text>
+</g>
+<g class="node"><rect x="36" y="208" width="222" height="68" rx="13" fill="#DFF3EB" stroke="#62A692" stroke-width="1.45"/>
+<text x="147" y="237" font-size="17" font-weight="600" text-anchor="middle" fill="#125245">Xem kết quả vào</text>
+<text x="147" y="259" font-size="17" font-weight="600" text-anchor="middle" fill="#125245">lúc nghỉ tự nhiên</text>
+</g>
+</svg>

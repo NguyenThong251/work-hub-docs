@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "rules": [
+    "Write commit subjects and bodies in English.",
+    "Publish only the handbook, public references and sample workflows.",
+    "Keep article anchors stable when revising a source."
+  ],
+  "checks": {
+    "handbook": ["python3", "-B", "tools/build.py", "--check"],
+    "navigation": ["node", "--check", "docs/app.js"],
+    "guide": ["node", "--check", "docs/guide.js"]
+  },
+  "approvals": 1
+}

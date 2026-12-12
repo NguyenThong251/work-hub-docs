@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="324" viewBox="0 0 1000 324" role="img" aria-labelledby="anthropic-name anthropic-description" style="max-width:100%;height:auto;font-family:Arial,Helvetica,sans-serif">
+<title id="anthropic-name">Anthropic · Agent chạy dài</title><desc id="anthropic-description">Phiên khởi tạo chuẩn bị công cụ một lần. Các phiên sau lặp lại chu kỳ nhận việc, kiểm thử và bàn giao.</desc>
+<defs><marker id="anthropic-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 L2 5 Z" fill="#496872"/></marker></defs>
+<rect width="100%" height="100%" fill="#F7FAFA"/>
+<path d="M 278 57 L 380 57" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#anthropic-arrow)"/>
+<path d="M 620 57 L 716 57" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#anthropic-arrow)"/>
+<path d="M 842 91 L 842 172" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#anthropic-arrow)"/>
+<path d="M 719 206 L 620 206" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#anthropic-arrow)"/>
+<path d="M 380 206 L 279 206" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#anthropic-arrow)"/>
+<path d="M 157 240 L 157 281 Q 157 291 167 291 L 975 291 Q 985 291 985 281 L 985 64.7 Q 985 57 977.4 57 L 968 57" fill="none" stroke="#496872" stroke-width="1.7" marker-end="url(#anthropic-arrow)"/>
+<g class="node"><rect x="36" y="23" width="242" height="68" rx="13" fill="#E7EFFA" stroke="#88A6CA" stroke-width="1.45"/>
+<text x="157" y="52" font-size="17" font-weight="600" text-anchor="middle" fill="#22476B">Phiên đầu chuẩn bị</text>
+<text x="157" y="74" font-size="17" font-weight="600" text-anchor="middle" fill="#22476B">môi trường và Git</text>
+</g>
+<g class="node"><rect x="380" y="23" width="240" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="500" y="52" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Liệt kê tính năng</text>
+<text x="500" y="74" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">và cách kiểm tra</text>
+</g>
+<g class="node"><rect x="716" y="23" width="252" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="842" y="52" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Phiên mới đọc nhật ký</text>
+<text x="842" y="74" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">và commit gần nhất</text>
+</g>
+<g class="node"><rect x="719" y="172" width="246" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="842" y="201" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Khởi động ứng dụng,</text>
+<text x="842" y="223" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">thử luồng cơ bản</text>
+</g>
+<g class="node"><rect x="380" y="172" width="240" height="68" rx="13" fill="#FFFFFF" stroke="#AABBBE" stroke-width="1.45"/>
+<text x="500" y="201" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">Làm một tính năng,</text>
+<text x="500" y="223" font-size="17" font-weight="600" text-anchor="middle" fill="#19333D">thử trên trình duyệt</text>
+</g>
+<g class="node"><rect x="35" y="172" width="244" height="68" rx="13" fill="#DFF3EB" stroke="#62A692" stroke-width="1.45"/>
+<text x="157" y="201" font-size="17" font-weight="600" text-anchor="middle" fill="#125245">Ghi kết quả kiểm thử,</text>
+<text x="157" y="223" font-size="17" font-weight="600" text-anchor="middle" fill="#125245">commit và bàn giao</text>
+</g>
+<g class="edge-label"><rect x="505" y="279" width="125" height="24" rx="8" fill="#F7FAFA"/><text x="567" y="296" text-anchor="middle" fill="#3A5964" font-weight="600" font-size="15">Phiên kế tiếp</text></g>
+</svg>
